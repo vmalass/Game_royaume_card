@@ -56,6 +56,11 @@ background:linear-gradient(#3b5d2c,#2f4a24);padding:6px;border-radius:16px;box-s
 .skill i{font-style:normal;font-size:13px;font-weight:700}
 .tile.ok{outline:3px solid var(--gold);animation:pulse 1s infinite alternate}
 .tile.buff{box-shadow:inset 0 0 0 2px #c9a0ff}
+.tile.legt{background:radial-gradient(circle,#7fae5a,#4b7a37 70%);box-shadow:inset 0 0 0 2px #f2c14e,0 0 10px #f2c14e88}
+.leg{background:linear-gradient(160deg,#fff4d1,#f6ecdf 45%,#e3f0ff)!important;box-shadow:0 0 0 2px #f2c14e,0 0 14px #f2c14e66}
+.card.leg{position:relative;border-top-color:transparent}.card.leg::before{content:'';position:absolute;left:0;right:0;top:-7px;height:7px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,var(--k1),var(--k2),#f2c14e,var(--k1))}
+.choice.leg,.loot .card.leg{border-left-color:var(--k1);border-image:linear-gradient(180deg,var(--k1),var(--k2),#f2c14e) 1}
+.sigt{color:#8a3b8f!important}
 @keyframes pulse{to{outline-color:#fff6}}
 #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:128px}
 .card{background:var(--ink);color:#2b0f1f;border-radius:14px;padding:7px 8px 8px;text-align:left;display:flex;flex-direction:column;gap:3px;border-top:7px solid var(--k);transition:transform .15s}
@@ -242,6 +247,26 @@ const ICONS = {
   tome_eveil: '<path d="M6 8h12a3 3 0 0 1 2 1 3 3 0 0 1 2-1h12v24H22a3 3 0 0 0-2 1 3 3 0 0 0-2-1H6z" fill="#2e6f8e"/><path d="M20 9v24" stroke="#14384a" stroke-width="1.5"/><path d="M27 14l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z" fill="#4fc3f7"/>',
   ench_epines: '<path d="M20 4l4 10 10-2-6 8 8 6-10 1 1 10-7-7-7 7 1-10-10-1 8-6-6-8 10 2z" fill="#6cbf4f"/><circle cx="20" cy="20" r="5" fill="#2e5b23"/>',
   ench_ombre: '<path d="M20 4C10 10 8 22 12 34c2-6 5-9 8-9s6 3 8 9c4-12 2-24-8-30z" fill="#2e2338"/><circle cx="16" cy="18" r="1.6" fill="#c792ea"/><circle cx="24" cy="18" r="1.6" fill="#c792ea"/>',
+  s_fortgob: '<path d="M4 36V16l6-4 6 4 4-6 4 6 6-4 6 4v20z" fill="#6b8e3a"/><path d="M16 36v-9h8v9z" fill="#1a0913"/><path d="M8 18l-4-6 6 3M32 18l4-6-6 3" fill="#8cc152"/><circle cx="17" cy="22" r="1.5" fill="#ffde59"/><circle cx="23" cy="22" r="1.5" fill="#ffde59"/>',
+  s_hall: '<path d="M2 36V18L20 6l18 12v18z" fill="#5d7b99"/><path d="M14 36V24h12v12z" fill="#1a0913"/><path d="M6 18L20 9l14 9" stroke="#e8f6ff" stroke-width="2.5" fill="none"/><path d="M9 6l-3-4M31 6l3-4" stroke="#e8dcc8" stroke-width="2.5"/>',
+  s_crypte: '<path d="M6 36V16a14 12 0 0 1 28 0v20z" fill="#4a3b4f"/><path d="M14 36V24a6 6 0 0 1 12 0v12z" fill="#1a0913"/><circle cx="20" cy="15" r="4" fill="#ece6d8"/><path d="M18 14h1M21 14h1" stroke="#1a0913" stroke-width="1.5"/><path d="M8 36l4-4M32 36l-4-4" stroke="#ff7043" stroke-width="2"/>',
+  s_coeur: '<path d="M20 34C8 25 5 18 8 12c3-5 9-5 12 0 3-5 9-5 12 0 3 6 0 13-12 22z" fill="#d9534f"/><path d="M20 28c-4-3-5-6-3-9 1 2 2 2 3 0 1 2 2 2 3 0 2 3 1 6-3 9z" fill="#ffd166"/>',
+  s_chene: '<circle cx="20" cy="14" r="11" fill="#4f8a3a"/><circle cx="12" cy="18" r="7" fill="#5d9e45"/><circle cx="28" cy="18" r="7" fill="#5d9e45"/><path d="M17 36l1-12h4l1 12z" fill="#6b4a2b"/><circle cx="20" cy="13" r="2.5" fill="#f2c14e"/>',
+  s_citadelle: '<path d="M4 36V14h6v4h4v-8h12v8h4v-4h6v22z" fill="#cfd3dd"/><path d="M4 14V10h2v2h2v-2h2v4zM30 14V10h2v2h2v-2h2v4zM14 10V6h2v2h2V6h4v2h2V6h2v4z" fill="#e8ecf4"/><path d="M16 36v-9a4 4 0 0 1 8 0v9z" fill="#2b0f1f"/>',
+  s_ordre: '<path d="M8 4h24v14c0 9-6 15-12 18C14 33 8 27 8 18z" fill="#cfd3dd"/><path d="M20 8v24M12 16h16" stroke="#d9534f" stroke-width="4"/>',
+  s_totem: '<path d="M13 36V6h14v30z" fill="#8a5a3a"/><path d="M13 14h14M13 24h14" stroke="#2b0f1f" stroke-width="2"/><circle cx="17" cy="10" r="1.6" fill="#c792ea"/><circle cx="23" cy="10" r="1.6" fill="#c792ea"/><path d="M16 19h8M17 29h6" stroke="#f2c14e" stroke-width="2"/><path d="M13 8L5 4l8 9M27 8l8-4-8 9" fill="#c792ea"/>',
+  sort_hiver: '<path d="M20 3v34M5 11l30 18M5 29l30-18" stroke="#a6dcff" stroke-width="3"/><path d="M15 6l5 4 5-4M15 34l5-4 5 4" stroke="#e8f6ff" stroke-width="2" fill="none"/><circle cx="20" cy="20" r="4" fill="#e8f6ff"/>',
+  sort_chasse: '<path d="M6 30c4-8 8-10 14-10s10 2 14 10" fill="#d4a15a"/><path d="M10 22l-2-8 5 5M18 18l1-8 3 7M28 22l3-8 0 8" fill="#8a6a43"/><circle cx="14" cy="26" r="1.6" fill="#1a0913"/><circle cx="26" cy="26" r="1.6" fill="#1a0913"/>',
+  sort_allLvl: '<path d="M6 30l3-16 7 7 4-11 4 11 7-7 3 16z" fill="#f2c14e"/><path d="M6 33h28" stroke="#ff7043" stroke-width="3"/><circle cx="20" cy="22" r="3" fill="#d9534f"/><circle cx="12" cy="25" r="2" fill="#4fc3f7"/><circle cx="28" cy="25" r="2" fill="#6cbf4f"/>',
+  ench_s_venin: '<path d="M20 4c6 10 10 15 10 21a10 10 0 0 1-20 0c0-6 4-11 10-21z" fill="#8cc152"/><circle cx="17" cy="24" r="3" fill="#2e5b23"/><circle cx="24" cy="28" r="2" fill="#2e5b23"/>',
+  ench_s_trophee: '<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="#f2c14e"/><path d="M12 8H6c0 6 3 8 6 8M28 8h6c0 6-3 8-6 8" stroke="#f2c14e" stroke-width="2" fill="none"/><path d="M18 22h4v8h-4zM12 30h16v5H12z" fill="#c98a4b"/><path d="M16 9l2 3 3-4" stroke="#c792ea" stroke-width="2" fill="none"/>',
+  ench_l_relique: '<path d="M20 2l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#f2c14e"/><path d="M20 10l2.5 5 5.5.5-4 3.5 1.2 5.5L20 22l-5.2 2.5 1.2-5.5-4-3.5 5.5-.5z" fill="#4fc3f7"/>',
+  l_dragon: '<path d="M2 36c3-14 10-22 18-22s15 8 18 22z" fill="#5a2a2a"/><path d="M8 16L2 4l12 8M32 16l6-12-12 8" fill="#c0392b"/><path d="M14 36c1-8 3-12 6-12s5 4 6 12z" fill="#1a0913"/><circle cx="20" cy="30" r="3" fill="#ffd166"/><path d="M16 14l4-10 4 10" fill="#f2c14e"/>',
+  l_titan: '<path d="M6 36V16h28v20z" fill="#8d6e63"/><path d="M4 16l16-12 16 12z" fill="#f2c14e"/><path d="M14 36V26h12v10z" fill="#1a0913"/><path d="M12 20h4M24 20h4" stroke="#4fc3f7" stroke-width="3"/>',
+  l_ange: '<path d="M8 36V16l12-10 12 10v20z" fill="#f6ecdf"/><path d="M2 14c6 0 9 4 10 10-5-1-8-4-10-10zM38 14c-6 0-9 4-10 10 5-1 8-4 10-10z" fill="#fff"/><ellipse cx="20" cy="4" rx="5" ry="2" fill="none" stroke="#f2c14e" stroke-width="2"/><path d="M16 36v-8h8v8z" fill="#4fc3f7"/>',
+  l_tresor: '<path d="M4 18h32v18H4z" fill="#8a5a3a"/><path d="M4 18c0-8 6-12 16-12s16 4 16 12z" fill="#a0693f"/><path d="M4 22h32" stroke="#f2c14e" stroke-width="2.5"/><rect x="17" y="20" width="6" height="7" rx="1" fill="#f2c14e"/><circle cx="10" cy="14" r="2.5" fill="#ffde59"/><circle cx="30" cy="12" r="2" fill="#c792ea"/>',
+  l_phare: '<path d="M13 36l3-24h8l3 24z" fill="#3d4f78"/><path d="M14 26h12M15 18h10" stroke="#f6ecdf" stroke-width="2.5"/><path d="M15 12h10V7H15z" fill="#ffd166"/><path d="M15 9L2 4v10zM25 9l13-5v10z" fill="#ffd16688"/>',
+  l_nexus: '<circle cx="20" cy="20" r="6" fill="#c792ea"/><circle cx="8" cy="8" r="4" fill="#f2c14e"/><circle cx="32" cy="8" r="4" fill="#4fc3f7"/><circle cx="8" cy="32" r="4" fill="#6cbf4f"/><circle cx="32" cy="32" r="4" fill="#d9534f"/><path d="M11 11l5 5M29 11l-5 5M11 29l5-5M29 29l-5-5" stroke="#f6ecdf" stroke-width="2"/>',
   ench_lame: '<path d="M27 4l6 3-17 17-3-3z" fill="#e8f6ff"/><path d="M11 22l7 7M8 30l5-5" stroke="#8a6a43" stroke-width="3.5"/><circle cx="25" cy="12" r="9" fill="#4fc3f733"/>',
   ench_egide: '<path d="M20 3l14 5v10c0 9-6 15-14 19C12 33 6 27 6 18V8z" fill="#f2c14e"/><path d="M20 8l9 3v7c0 6-4 10-9 13-5-3-9-7-9-13v-7z" fill="#4fc3f7"/>',
   ench_soif: '<path d="M20 4c7 10 11 15 11 21a11 11 0 0 1-22 0c0-6 4-11 11-21z" fill="#c62828"/><path d="M15 25a5 5 0 0 0 5 5" stroke="#ffcdd2" stroke-width="2.5" fill="none"/>',
@@ -281,6 +306,9 @@ function unitLine(id) {
 }
 const KCOL = { bat: 'var(--bat)', eco: 'var(--eco)', aura: 'var(--aura)', tour: 'var(--tour)', sort: 'var(--sort)', ench: 'var(--ench)', tome: 'var(--tome)' };
 const KNAME = { bat: 'Militaire', eco: 'Économie', aura: 'Soutien', tour: 'Défense', sort: 'Sort', ench: 'Enchantement', tome: 'Tome' };
+// Couleur et type affichés : les cartes légendaires sont multicolores
+const kstyle = c => `--k:${KCOL[c.kind]}` + (c.leg ? `;--k1:${KCOL[c.kinds[0]]};--k2:${KCOL[c.kinds[1]]}` : '');
+const kname = c => c.leg ? 'Légendaire · ' + c.kinds.map(k => KNAME[k]).join(' + ') : KNAME[c.kind] + (c.sig ? ' · exclusif ' + C.rivalById(c.sig).name : '');
 const RIVAL_ICON = { marais: 'terrier', givre: 'antre', cendres: 'pyro', bois: 'taniere', acier: 'arsenal', horde: 'tambour' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rival = id => C.rivalById(id);
@@ -301,7 +329,7 @@ function render() {
   const comp = eg.map(g => g.n + ' ' + C.UNITS[g.type].name.toLowerCase() + (g.n > 1 ? 's' : '')).join(' · ');
   const r = $('rival'); r.style.setProperty('--rc', rv.col);
   r.innerHTML = `<span class="crest">${icon(RIVAL_ICON[rv.id])}</span><b>${esc(rv.name)} attaque</b><small>${esc(comp)}</small>
-    <div class="bar">Vous ${pp}<i><span style="width:${100 * pp / (pp + ep)}%;background:var(--teal)"></span><span style="flex:1;background:${rv.col}"></span></i>${ep} eux</div><small style="grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.attacker === 'horde' ? 'Horde neutre : butin spécial si vous la battez. ' : ''}En guerre : ${s.war.map(id => esc(rival(id).name)).join(', ')}.${(() => { const y = nextEventYear(); return y ? ' Après le combat de l\'an ' + y + ' : ' + C.EVENTS[y].map(e => EV_NAME[e]).join(', ') + '.' : ''; })()}${s.blessing ? ' Bénédiction à l\'an 16 : ' + esc(C.BLESSINGS.find(b => b.id === s.blessing).name) + '.' : ''} Touchez pour les stats.</small>`;
+    <div class="bar">Vous ${pp}<i><span style="width:${100 * pp / (pp + ep)}%;background:var(--teal)"></span><span style="flex:1;background:${rv.col}"></span></i>${ep} eux</div><small style="grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rv.isBoss ? 'Combat de boss : victoire = 1 carte légendaire au choix. ' : s.attacker === 'horde' ? 'Horde neutre : butin spécial si vous la battez. ' : ''}${!rv.isBoss && C.bossFor(Math.ceil(s.year / 10) * 10) && s.year % 10 ? 'Boss à l\'an ' + Math.ceil(s.year / 10) * 10 + '. ' : ''}En guerre : ${s.war.map(id => esc(rival(id).name)).join(', ')}.${(() => { const y = nextEventYear(); return y ? ' Après le combat de l\'an ' + y + ' : ' + C.EVENTS[y].map(e => EV_NAME[e]).join(', ') + '.' : ''; })()}${s.blessing ? ' Bénédiction à l\'an 16 : ' + esc(C.BLESSINGS.find(b => b.id === s.blessing).name) + '.' : ''} Touchez pour les stats.</small>`;
   // Grille
   const selCard = sel != null ? C.CARDS[C.cardAt(s, sel)] : null;
   const auraCells = new Set();
@@ -315,20 +343,20 @@ function render() {
     const bf = C.buffsAt(s, i), buffed = b && n && (bf.hp || bf.dmg || bf.regen);
     const lv = b && b.id !== 'chateau' ? `<span class="lv">${'<i></i>'.repeat(b.lvl)}</span>` : (b ? `<span class="lv">${'<i></i>'.repeat(b.lvl)}</span>` : '');
     const name = b ? (b.id === 'chateau' ? 'Château' : C.CARDS[b.id].name) + ' niveau ' + b.lvl : 'Terrain libre';
-    return `<button class="tile ${ok ? 'ok' : ''} ${buffed ? 'buff' : ''}" data-i="${i}" aria-label="${esc(name)}">${b ? icon(b.id) : ''}${C.enchList(b).length ? `<span class="en">${C.enchList(b).length > 1 ? C.enchList(b).length : ''}</span>` : ''}${lv}${n ? `<span class="n">${n}</span>` : ''}${si && si.link ? SK_ICO : ''}${gain > 0 ? `<span class="lk">+${gain} lien${gain > 1 ? 's' : ''}</span>` : ''}</button>`;
+    return `<button class="tile ${ok ? 'ok' : ''} ${buffed ? 'buff' : ''} ${b && C.CARDS[b.id] && C.CARDS[b.id].leg ? 'legt' : ''}" data-i="${i}" aria-label="${esc(name)}">${b ? icon(b.id) : ''}${C.enchList(b).length ? `<span class="en">${C.enchList(b).length > 1 ? C.enchList(b).length : ''}</span>` : ''}${lv}${n ? `<span class="n">${n}</span>` : ''}${si && si.link ? SK_ICO : ''}${gain > 0 ? `<span class="lk">+${gain} lien${gain > 1 ? 's' : ''}</span>` : ''}</button>`;
   }).join('');
   // Main
   // Carte butin (obligatoire)
   if (s.loot) {
     const c = C.CARDS[s.loot], can = C.playable(s, 'L');
     $('loot').style.display = '';
-    $('loot').innerHTML = `<button class="card ${sel === 'L' ? 'sel' : ''}" data-h="L" style="--k:${KCOL[c.kind]}">${icon(s.loot)}<span><i class="tag" style="font-style:normal">Butin à jouer</i><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></span></button>` +
+    $('loot').innerHTML = `<button class="card ${sel === 'L' ? 'sel' : ''} ${c.leg ? 'leg' : ''}" data-h="L" style="${kstyle(c)}">${icon(s.loot)}<span><i class="tag" style="font-style:normal">${c.leg ? 'Butin légendaire à jouer' : 'Butin à jouer'}</i><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></span></button>` +
       (can ? '' : '<button class="btn" id="bDiscard">Aucune place : défausser (+2 or)</button>');
   } else { $('loot').style.display = 'none'; $('loot').innerHTML = ''; }
   if (s.played) $('hand').innerHTML = `<div class="played">${s.loot ? 'Carte de la main jouée. Il reste votre carte butin à jouer.' : 'Cartes jouées pour cette année.<br>Dépensez votre or (touchez un bâtiment ou un terrain) puis lancez le combat.'}</div>`;
   else $('hand').innerHTML = s.hand.map((id, h) => {
     const c = C.CARDS[id];
-    return `<button class="card ${sel === h ? 'sel' : ''}" data-h="${h}" style="--k:${KCOL[c.kind]}"><span class="top">${icon(id)}<b>${esc(c.name)}</b></span><em>${KNAME[c.kind]}${skillLine(id) ? ' · ' + esc(skillLine(id)) : ''}</em><small>${esc(c.desc)}</small></button>`;
+    return `<button class="card ${sel === h ? 'sel' : ''} ${c.leg ? 'leg' : ''}" data-h="${h}" style="${kstyle(c)}"><span class="top">${icon(id)}<b>${esc(c.name)}</b></span><em>${esc(kname(c))}${skillLine(id) ? ' · ' + esc(skillLine(id)) : ''}</em><small>${esc(c.desc)}</small></button>`;
   }).join('');
   $('bReroll').textContent = 'Relancer ' + C.rerollCost(s);
   $('bReroll').disabled = s.played || s.gold < C.rerollCost(s);
@@ -363,6 +391,7 @@ function statBlock(type, g) {
     ['Portée', st.rng, up(st.rng, b.rng)], st.splash ? ['Zone', st.splash, ''] : null, st.regen ? ['Régén.', fmt(st.regen) + '/s', ' style="color:var(--teal)"'] : null,
     st.heal ? ['Soins', fmt(st.heal) + ' PV', ''] : null,
     st.thorns ? ['Épines', Math.round(st.thorns * 100) + ' %', ' style="color:var(--ench)"'] : null,
+    st.poison ? ['Poison', st.poison + ' /s', ' style="color:var(--ench)"'] : null,
     st.dodge ? ['Esquive', Math.round(st.dodge * 100) + ' %', ' style="color:var(--ench)"'] : null,
     st.steal ? ['Vol de vie', Math.round(st.steal * 100) + ' %', ' style="color:var(--ench)"'] : null,
     st.chill ? ['Gel', '-50 % ' + st.chill + ' s', ' style="color:var(--ench)"'] : null,
@@ -420,14 +449,14 @@ function tileInfo(i) {
 }
 
 function choiceList(items) {
-  return `<div class="choices">${items.map(it => `<button class="choice" data-a="${it.a}" data-v="${esc(it.v)}" style="--k:${it.k || 'var(--gold)'}">${it.ico}<span><b>${esc(it.name)}</b><small>${esc(it.desc)}</small></span></button>`).join('')}</div>`;
+  return `<div class="choices">${items.map(it => `<button class="choice ${it.leg ? 'leg' : ''}" data-a="${it.a}" data-v="${esc(it.v)}" style="${it.ks || '--k:' + (it.k || 'var(--gold)')}">${it.ico}<span><b>${esc(it.name)}</b><small>${esc(it.desc)}</small></span></button>`).join('')}</div>`;
 }
 
 function showPhase() {
   if (s.phase === 'loot') {
     const rv = rival(s.attacker);
-    openSheet(`<h2>Victoire</h2><p>Vous pillez le paquet ${esc(rv.de)}. Choisissez une carte à ajouter au vôtre.</p>` +
-      choiceList((s.lootOpts || rv.loot).map(id => ({ a: 'loot', v: id, ico: icon(id), name: C.CARDS[id].name, desc: KNAME[C.CARDS[id].kind] + ' : ' + C.CARDS[id].desc + unitLine(id), k: KCOL[C.CARDS[id].kind] }))), true);
+    openSheet((rv.isBoss ? `<h2>Boss vaincu</h2><p>${esc(rv.le)} est terrassé. Choisissez une carte légendaire : elle est multicolore et cumule deux effets.</p>` : `<h2>Victoire</h2><p>Vous pillez le paquet ${esc(rv.de)}. Choisissez une carte à ajouter au vôtre. Les cartes « exclusives » ne s'obtiennent qu'en battant cette armée.</p>`) +
+      choiceList((s.lootOpts || rv.loot).map(id => { const c = C.CARDS[id]; return { a: 'loot', v: id, ico: icon(id), name: c.name, desc: kname(c) + ' : ' + c.desc + unitLine(id), ks: kstyle(c), leg: c.leg }; })), true);
   } else if (s.phase === 'event') { afterLoot();
   } else if (s.phase === 'decree') {
     openSheet(`<h2>Décret royal</h2><p>${s.year} ans de règne. Promulguez un décret permanent.</p>` +
@@ -480,6 +509,8 @@ function intro() {
     <li>Les <b>tomes</b> se lisent sur une case occupée : défricher, copier un bâtiment, ou le sacrifier pour renforcer ses voisins.</li>
     <li>Les <b>enchantements</b> se posent sur un bâtiment militaire : une seule de ses unités devient un champion (halo bleu en combat). On peut cumuler jusqu'à 5 enchantements sur ce même champion, même identiques.</li>
     <li>Vous êtes en guerre contre 3 maisons. Des événements rythment le règne : conseil royal (décret permanent) aux ans 4, 14 et 21, prophète (an 6), nouvelle guerre (an 8), marchands (ans 10 et 25), terrains offerts (ans 12 et 19), offre de paix (an 23). Une horde neutre attaque deux fois.</li>
+    <li>Chaque armée rivale a 2 cartes exclusives : quand vous la battez, l'une d'elles fait partie des 3 cartes proposées.</li>
+    <li>Tous les 10 ans (an 10, 20, 30…), un boss attaque à la place du rival. Le battre donne 10 or de plus et 1 carte légendaire multicolore au choix parmi 3.</li>
   </ul><button class="btn go" data-a="close">Prendre la couronne</button>`, true);
 }
 
@@ -526,7 +557,7 @@ $('bDeck').addEventListener('click', () => {
   if (s.phase !== 'plan') return;
   const counts = {}; s.deck.forEach(id => counts[id] = (counts[id] || 0) + 1);
   openSheet(`<h2>Votre paquet (${s.deck.length} cartes)</h2><p>Chaque année, 3 cartes sont tirées au hasard dans ce paquet. Une carte pillée doit être jouée l'année suivante, en plus d'une carte de la main.</p>` +
-    choiceList(Object.entries(counts).map(([id, n]) => ({ a: 'close', v: id, ico: icon(id), name: C.CARDS[id].name + (n > 1 ? ' ×' + n : ''), desc: KNAME[C.CARDS[id].kind] + ' : ' + C.CARDS[id].desc + unitLine(id), k: KCOL[C.CARDS[id].kind] }))) +
+    choiceList(Object.entries(counts).map(([id, n]) => ({ a: 'close', v: id, ico: icon(id), name: C.CARDS[id].name + (n > 1 ? ' ×' + n : ''), desc: kname(C.CARDS[id]) + ' : ' + C.CARDS[id].desc + unitLine(id), ks: kstyle(C.CARDS[id]), leg: C.CARDS[id].leg }))) +
     '<div class="row"><button class="btn" data-a="close">Fermer</button><button class="btn" data-a="units">Stats des unités</button></div>');
 });
 $('bPass').addEventListener('click', () => { sel = null; C.pass(s); toast('+2 or'); render(); });
@@ -558,7 +589,7 @@ function startBattle() {
   battle = C.makeBattle(s);
   const rv = rival(s.attacker);
   ground = makeGround(rv.col);
-  $('bTitle').textContent = 'Année ' + s.year + ' contre ' + rv.name;
+  $('bTitle').textContent = 'Année ' + s.year + (rv.isBoss ? ' : boss ' : ' contre ') + rv.name;
   $('result').classList.remove('on');
   $('battle').classList.add('on');
   layout(); lastT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -580,7 +611,7 @@ function endBattle() {
   const rv = rival(s.attacker);
   $('rTitle').textContent = win ? 'Victoire' : 'Défaite';
   $('rTitle').style.color = win ? 'var(--gold)' : 'var(--red)';
-  $('rText').textContent = win ? rv.le + ' bat en retraite. Butin et or vous attendent.' + (pil ? ' Vos gobelins ont pillé ' + pil + ' or.' : '') : (s.over ? 'Votre dernière muraille cède.' : rv.le + ' ravage vos terres. Il vous reste ' + s.lives + ' vie' + (s.lives > 1 ? 's' : '') + '.');
+  $('rText').textContent = win ? rv.le + (rv.isBoss ? ' est vaincu. Une carte légendaire vous attend.' : ' bat en retraite. Butin et or vous attendent.') + (pil ? ' Vos gobelins ont pillé ' + pil + ' or.' : '') : (s.over ? 'Votre dernière muraille cède.' : rv.le + ' ravage vos terres. Il vous reste ' + s.lives + ' vie' + (s.lives > 1 ? 's' : '') + '.');
   $('result').classList.add('on');
   save();
 }
@@ -592,10 +623,11 @@ addEventListener('resize', () => { if ($('battle').classList.contains('on')) { l
 function drawUnit(u, col) {
   const x = u.x, y = u.y, r = u.r * 1.3;
   ctx.save(); ctx.translate(x, y);
-  if (u.type === 'tour' || u.type === 'baliste' || u.type === 'brasero' || u.type === 'givrier' || u.type === 'catapulte') {
-    ctx.fillStyle = u.type === 'baliste' || u.type === 'catapulte' ? '#8a6a43' : u.type === 'brasero' ? '#5d6470' : u.type === 'givrier' ? '#a6dcff' : '#9aa3b5'; ctx.fillRect(-r, -r * 1.4, r * 2, r * 2.4);
+  if (u.type === 'tour' || u.type === 'baliste' || u.type === 'brasero' || u.type === 'givrier' || u.type === 'catapulte' || u.type === 'citadelle' || u.type === 'phare') {
+    ctx.fillStyle = u.type === 'baliste' || u.type === 'catapulte' ? '#8a6a43' : u.type === 'brasero' ? '#5d6470' : u.type === 'givrier' ? '#a6dcff' : u.type === 'citadelle' ? '#cfd3dd' : u.type === 'phare' ? '#3d4f78' : '#9aa3b5'; ctx.fillRect(-r, -r * 1.4, r * 2, r * 2.4);
     if (u.type === 'catapulte') { ctx.fillStyle = '#7a7f8a'; ctx.beginPath(); ctx.arc(r * .4, -r * 1.7, r * .45, 0, 7); ctx.fill(); }
-    else if (u.type === 'tour' || u.type === 'givrier') { ctx.fillStyle = u.type === 'givrier' ? '#e8f6ff' : '#c3cad8'; for (let k = -1; k <= 1; k++) ctx.fillRect(k * r * .7 - 2.5, -r * 1.8, 5, 5); }
+    else if (u.type === 'phare') { ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, -r * 1.7, r * .55, 0, 7); ctx.fill(); }
+    else if (u.type === 'tour' || u.type === 'givrier' || u.type === 'citadelle') { ctx.fillStyle = u.type === 'givrier' ? '#e8f6ff' : '#c3cad8'; for (let k = -1; k <= 1; k++) ctx.fillRect(k * r * .7 - 2.5, -r * 1.8, 5, 5); }
     else if (u.type === 'baliste') { ctx.strokeStyle = '#f6ecdf'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -r * .4, r, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -r * 1.9); ctx.lineTo(0, r * .3); ctx.stroke(); }
     else { ctx.fillStyle = '#ff7043'; ctx.beginPath(); ctx.moveTo(-r * .7, -r * 1.4); ctx.quadraticCurveTo(0, -r * 3, r * .7, -r * 1.4); ctx.fill(); }
     ctx.fillStyle = col; ctx.fillRect(-r, r * .6, r * 2, 3);
@@ -618,9 +650,16 @@ function drawUnit(u, col) {
       case 'assassin': ctx.fillStyle = '#2e2338'; ctx.beginPath(); ctx.arc(0, -r * .1, r * .85, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(-2.5, -1, 1.6, 1.6); ctx.fillRect(1, -1, 1.6, 1.6); break;
       case 'golem': ctx.fillStyle = '#7a7f8a'; ctx.fillRect(-r * .8, -r * .8, r * 1.6, r * 1.6); ctx.fillStyle = '#4fc3f7'; ctx.fillRect(-r * .45, -r * .35, 2.4, 2.4); ctx.fillRect(r * .25, -r * .35, 2.4, 2.4); break;
       case 'dragonnet': ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-r * 2, -r * .6); ctx.lineTo(-r * .4, 0); ctx.lineTo(-r * .4, -r * .2); ctx.moveTo(r * 2, -r * .6); ctx.lineTo(r * .4, 0); ctx.lineTo(r * .4, -r * .2); ctx.fill(); ctx.fillStyle = '#ff7043'; ctx.beginPath(); ctx.arc(0, 0, r * .45, 0, 7); ctx.fill(); break;
+      case 'dragon': ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-r * 2.2, -r); ctx.lineTo(-r * .3, -r * .1); ctx.lineTo(-r * .3, r * .3); ctx.moveTo(r * 2.2, -r); ctx.lineTo(r * .3, -r * .1); ctx.lineTo(r * .3, r * .3); ctx.fill(); ctx.fillStyle = '#ffd166'; ctx.fillRect(-r * .4, -r * .3, 2.5, 2.5); ctx.fillRect(r * .2, -r * .3, 2.5, 2.5); break;
+      case 'titan': ctx.fillStyle = '#8d6e63'; ctx.fillRect(-r * .8, -r * .7, r * 1.6, r * 1.3); ctx.fillStyle = '#f2c14e'; ctx.fillRect(-r * .6, -r * 1.1, r * 1.2, r * .35); ctx.fillStyle = '#1a0913'; ctx.fillRect(-r * .4, -r * .3, 3, 3); ctx.fillRect(r * .2, -r * .3, 3, 3); break;
+      case 'ange': ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-r * 1.1, -r * .2, r * .8, r * .4, -.5, 0, 7); ctx.ellipse(r * 1.1, -r * .2, r * .8, r * .4, .5, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, -r * 1.2, r * .5, r * .2, 0, 0, 7); ctx.stroke(); break;
+      case 'liche': ctx.fillStyle = '#2e2338'; ctx.beginPath(); ctx.arc(0, -r * .1, r * .85, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#ece6d8'; ctx.beginPath(); ctx.arc(0, 0, r * .5, 0, 7); ctx.fill(); ctx.fillStyle = '#9ccc65'; ctx.fillRect(-r * .3, -r * .15, 3, 3); ctx.fillRect(r * .1, -r * .15, 3, 3); break;
+      case 'wyrm': ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.moveTo(-r * 2.4, -r * 1.2); ctx.lineTo(-r * .3, -r * .2); ctx.lineTo(-r * .3, r * .4); ctx.moveTo(r * 2.4, -r * 1.2); ctx.lineTo(r * .3, -r * .2); ctx.lineTo(r * .3, r * .4); ctx.fill(); ctx.fillStyle = '#ff7043'; ctx.fillRect(-r * .4, -r * .3, 3, 3); ctx.fillRect(r * .2, -r * .3, 3, 3); break;
+      case 'colosse': ctx.fillStyle = '#607d8b'; ctx.fillRect(-r * .75, -r * .75, r * 1.5, r * 1.5); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(-r * .5, -r * .3, r, r * .18); break;
       case 'chevalier': ctx.fillStyle = '#c3cad8'; ctx.fillRect(-r * .6, -r * .5, r * 1.2, r * .5); ctx.fillStyle = '#d9534f'; ctx.beginPath(); ctx.ellipse(0, -r * 1.1, r * .3, r * .6, 0, 0, 7); ctx.fill(); break;
     }
   }
+  if (u.boss) { ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.moveTo(-r * .6, -r - 2); ctx.lineTo(-r * .6, -r - 9); ctx.lineTo(-r * .2, -r - 5); ctx.lineTo(0, -r - 11); ctx.lineTo(r * .2, -r - 5); ctx.lineTo(r * .6, -r - 9); ctx.lineTo(r * .6, -r - 2); ctx.fill(); }
   if (u.ench) { ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 7); ctx.stroke(); }
   if (u.slow > 0) { ctx.fillStyle = '#a6dcff66'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); }
   if (u.hit > 0) { ctx.fillStyle = '#fff8'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); }
@@ -651,7 +690,7 @@ function draw() {
 
 // ---------- Démarrage ----------
 // ---------- Écran d'accueil ----------
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 const OPT_CHOICES = { diff: C.DIFFS.map(d => [d.id, d.name]), years: [[15, '15 ans'], [25, '25 ans'], [35, '35 ans']], lives: [[1, '1'], [3, '3'], [5, '5']] };
 let opts = Object.assign({}, C.DEFAULT_OPTS);
 try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-opts')) || {}); } catch (e) {}

@@ -25,6 +25,14 @@
     dragonnet: { name: 'Dragonnet', hp: 60,  dmg: 8,   rng: 60,  spd: 55, cd: 1.4, r: 7,  cost: 3.5, proj: 1, splash: 20, crit: 0.05 },
     givrier:   { name: 'Tour de glace', hp: 190, dmg: 5, rng: 120, spd: 0, cd: 1.1, r: 10, cost: 4, proj: 1, fixed: 1, crit: 0, chill: 1.5 },
     catapulte: { name: 'Catapulte', hp: 170, dmg: 20,  rng: 230, spd: 0,  cd: 3.5, r: 10, cost: 5, proj: 1, fixed: 1, splash: 40, crit: 0 },
+    citadelle: { name: 'Citadelle', hp: 360, dmg: 12,  rng: 140, spd: 0,  cd: 0.7, r: 11, cost: 6, proj: 1, fixed: 1, crit: 0.1 },
+    dragon:    { name: 'Grand dragon', hp: 380, dmg: 20, rng: 70, spd: 50, cd: 1.3, r: 12, cost: 12, proj: 1, splash: 30, crit: 0.1 },
+    titan:     { name: 'Titan',     hp: 650, dmg: 28,  rng: 20,  spd: 22, cd: 1.6, r: 14, cost: 14, splash: 22, crit: 0.05, armor: 0.25 },
+    ange:      { name: 'Ange',      hp: 90,  dmg: 0,   rng: 80,  spd: 45, cd: 1.0, r: 7,  cost: 6, heal: 14, crit: 0 },
+    phare:     { name: 'Phare du crépuscule', hp: 400, dmg: 16, rng: 180, spd: 0, cd: 0.9, r: 11, cost: 9, proj: 1, fixed: 1, splash: 20, crit: 0.1 },
+    liche:     { name: 'Roi-Liche', hp: 900, dmg: 16,  rng: 110, spd: 22, cd: 1.5, r: 14, cost: 0, proj: 1, splash: 34, crit: 0.05, boss: 1 },
+    wyrm:      { name: 'Wyrm d\'obsidienne', hp: 2600, dmg: 34, rng: 80, spd: 30, cd: 1.6, r: 16, cost: 0, proj: 1, splash: 40, crit: 0.05, boss: 1 },
+    colosse:   { name: 'Colosse de fer', hp: 2000, dmg: 38, rng: 22, spd: 18, cd: 1.8, r: 18, cost: 0, splash: 30, crit: 0, armor: 0.3, boss: 1 },
     chevalier: { name: 'Chevalier', hp: 70,  dmg: 10,  rng: 14,  spd: 44, cd: 1.0, r: 8,  cost: 2.4, crit: 0.1 },
   };
 
@@ -95,6 +103,28 @@
     phenix:    { kind: 'ench', name: 'Plume de phénix',    ench: { rebirth: 1 },             desc: 'Une unité du bâtiment : renaît une fois avec tous ses PV.' },
     hate:      { kind: 'ench', name: 'Hâte',               ench: { spd: 1.6, rate: 0.6 },    desc: 'Une unité du bâtiment : vitesse x1,6, attaque 40 % plus souvent.' },
     mithril:   { kind: 'ench', name: 'Armure de mithril',  ench: { armor: 0.5, dmg: 1.3 },   desc: 'Une unité du bâtiment : subit 50 % de dégâts en moins, attaque x1,3.' },
+    // Cartes de rival : seulement dans le butin de la maison indiquée (sig)
+    s_fortgob: { kind: 'bat',  sig: 'marais',  name: 'Fort gobelin',        unit: 'gobelin', per: 4, desc: 'Forme 4 gobelins par niveau.' },
+    s_venin:   { kind: 'ench', sig: 'marais',  name: 'Venin des marais',    ench: { poison: 4, steal: 0.2 }, desc: 'Une unité du bâtiment : ses coups empoisonnent (4 dégâts/s pendant 3 s) et elle se soigne de 20 % des dégâts.' },
+    s_hall:    { kind: 'bat',  sig: 'givre',   name: 'Hall des Jarls',      unit: 'geant', per: 0.6, hpB: 0.25, desc: 'Forme des géants des Jarls (0,6 par niveau, arrondi au-dessus) avec +25 % PV.' },
+    s_hiver:   { kind: 'sort', sig: 'givre',   name: 'Hiver éternel',       fx: 'battle', b: 'hiver', desc: 'Prochain combat : ennemis ralentis de 50 % pendant tout le combat et -10 % de PV.' },
+    s_crypte:  { kind: 'bat',  sig: 'cendres', name: 'Crypte des cendres',  unit: 'squelette', per: 2.5, desc: 'Forme 2,5 squelettes par niveau (30 % de chance de se relever).' },
+    s_coeur:   { kind: 'aura', sig: 'cendres', name: 'Cœur de braise',      dmg: 0.15, burn: 3,        desc: 'Bâtiments voisins : +15 % dégâts par niveau et leurs coups brûlent (3 dégâts/s).' },
+    s_chene:   { kind: 'aura', sig: 'bois',    name: 'Chêne millénaire',    hp: 0.15, regen: 1.5,      desc: 'Bâtiments voisins : +15 % PV et 1,5 PV/s par niveau.' },
+    s_chasse:  { kind: 'sort', sig: 'bois',    name: 'Chasse sauvage',      fx: 'battle', b: 'chasse', desc: 'Prochain combat : 6 loups rejoignent votre armée.' },
+    s_citadelle:{kind: 'tour', sig: 'acier',   name: 'Citadelle d\'acier',  unit: 'citadelle',        desc: 'Tour fixe très solide qui tire vite. +50 % de force par niveau.' },
+    s_ordre:   { kind: 'bat',  sig: 'acier',   name: 'Ordre de chevalerie', unit: 'chevalier', per: 1, hpB: 0.2, dmgB: 0.1, desc: 'Forme 1 chevalier d\'élite par niveau : +20 % PV, +10 % attaque.' },
+    s_totem:   { kind: 'aura', sig: 'horde',   name: 'Totem de la Horde',   dmg: 0.15, rate: 0.1, spd: 0.1, desc: 'Bâtiments voisins : +15 % dégâts, attaque 10 % plus vite, +10 % vitesse par niveau.' },
+    s_trophee: { kind: 'ench', sig: 'horde',   name: 'Trophée de guerre',   ench: { hp: 1.5, dmg: 1.5, crit: 0.15 }, desc: 'Une unité du bâtiment : PV x1,5, attaque x1,5 et +15 % de critique.' },
+    // Cartes légendaires multicolores : seulement en battant un boss (tous les 10 ans)
+    l_dragon:  { kind: 'bat',  leg: 1, kinds: ['bat', 'aura'], name: 'Nid du Grand Dragon', unit: 'dragon', per: 1, aura: { dmg: 0.15 }, desc: 'Forme 1 grand dragon par niveau (feu en zone, brûlure). Bâtiments voisins : +15 % dégâts par niveau.' },
+    l_titan:   { kind: 'bat',  leg: 1, kinds: ['bat', 'aura'], name: 'Forge des Titans', unit: 'titan', per: 0.5, aura: { hp: 0.2 }, desc: 'Forme des titans (0,5 par niveau, arrondi au-dessus), 25 % d\'armure. Bâtiments voisins : +20 % PV par niveau.' },
+    l_ange:    { kind: 'bat',  leg: 1, kinds: ['bat', 'aura'], name: 'Basilique céleste', unit: 'ange', per: 1, aura: { regen: 2 }, desc: 'Forme 1 ange par niveau (soigne 14 PV). Bâtiments voisins : 2 PV/s par niveau.' },
+    l_tresor:  { kind: 'eco',  leg: 1, kinds: ['eco', 'aura'], name: 'Trésor des rois', gold: 4, aura: { hp: 0.15, dmg: 0.15 }, desc: '+4 or par an et par niveau. Bâtiments voisins : +15 % PV et dégâts par niveau.' },
+    l_phare:   { kind: 'tour', leg: 1, kinds: ['tour', 'aura'], name: 'Phare du crépuscule', unit: 'phare', aura: { rate: 0.15 }, desc: 'Tour fixe : très longue portée, tirs en zone. Bâtiments voisins : attaquent 15 % plus vite par niveau.' },
+    l_relique: { kind: 'ench', leg: 1, kinds: ['ench', 'tome'], name: 'Relique des anciens', ench: { hp: 2, dmg: 2, crit: 0.2, rebirth: 1 }, desc: 'Une unité du bâtiment : PV x2, attaque x2, +20 % de critique et renaît une fois.' },
+    l_couronne:{ kind: 'sort', leg: 1, kinds: ['sort', 'eco'], name: 'Couronne ardente', fx: 'allLvl', desc: 'Tous vos bâtiments gagnent 1 niveau et vous gagnez 10 or.' },
+    l_nexus:   { kind: 'aura', leg: 1, kinds: ['aura', 'tome'], name: 'Nexus des liens', hp: 0.1, dmg: 0.1, desc: 'Bâtiments voisins : leur compétence de lien est active sans la carte voisine requise, +10 % PV et dégâts par niveau.' },
   };
 
   const RIVALS = [
@@ -109,7 +139,17 @@
   const HORDE = { id: 'horde', de: 'de la Horde sauvage', le: 'La Horde sauvage', name: 'Horde sauvage', col: '#c792ea', boost: 1.1,
     mix: { geant: 1, gobelin: 3, loup: 2, squelette: 2, mage: 1 },
     loot: ['lame', 'egide', 'soif', 'coeur', 'phenix', 'hate', 'mithril', 'epines', 'ombre', 't_clone', 't_sacrifice', 't_expansion', 't_eveil'] };
-  function rivalById(id) { return id === 'horde' ? HORDE : RIVALS.find(r => r.id === id); }
+  // Boss : tous les 10 ans à la place du rival. Victoire = 1 carte légendaire parmi 3.
+  const LEGENDS = Object.keys(CARDS).filter(k => CARDS[k].leg);
+  const BOSSES = [
+    { id: 'b_liche', year: 10, name: 'Roi-Liche', le: 'Le Roi-Liche', de: 'du Roi-Liche', col: '#b39ddb', mix: { squelette: 4, mage: 1 }, boss: 'liche', necro: 0.4, loot: LEGENDS, isBoss: 1 },
+    { id: 'b_wyrm', year: 20, name: 'Wyrm d\'obsidienne', le: 'Le Wyrm d\'obsidienne', de: 'du Wyrm d\'obsidienne', col: '#ff8a65', mix: { dragonnet: 2, gobelin: 3 }, boss: 'wyrm', loot: LEGENDS, isBoss: 1 },
+    { id: 'b_colosse', year: 30, name: 'Colosse de fer', le: 'Le Colosse de fer', de: 'du Colosse de fer', col: '#90a4ae', mix: { chevalier: 1, soldat: 2, golem: 0.5 }, boss: 'colosse', loot: LEGENDS, isBoss: 1 },
+  ];
+  function bossFor(y) { return y > 0 && y % 10 === 0 ? BOSSES[(y / 10 - 1) % BOSSES.length].id : null; }
+  // Cartes exclusives de chaque maison
+  RIVALS.concat([HORDE]).forEach(r => { r.sig = Object.keys(CARDS).filter(k => CARDS[k].sig === r.id); });
+  function rivalById(id) { return id === 'horde' ? HORDE : RIVALS.find(r => r.id === id) || BOSSES.find(r => r.id === id); }
 
   // Bénédictions annoncées par le prophète (an 6) et accordées à l'an 16
   const BLESSINGS = [
@@ -221,7 +261,7 @@
   function initWar(s) {
     if (s.war) return;
     s.war = pickN(s, RIVALS.map(r => r.id), 3);
-    const yrs = []; while (yrs.length < 2) { const y = 7 + Math.floor(rand(s) * 16); if (!yrs.includes(y) && y !== 8 && y !== 23) yrs.push(y); }
+    const yrs = []; while (yrs.length < 2) { const y = 7 + Math.floor(rand(s) * 16); if (!yrs.includes(y) && y !== 8 && y !== 23 && y % 10) yrs.push(y); }
     s.hordeYears = yrs; s.queue = []; s.freePlots = 0;
   }
   // Met à niveau une sauvegarde d'une version précédente
@@ -268,7 +308,7 @@
     s.played = false;
     s.rerolls = 0;
     initWar(s);
-    s.attacker = (s.hordeYears || []).includes(s.year) ? 'horde' : s.war[Math.floor(rand(s) * s.war.length)];
+    s.attacker = bossFor(s.year) || ((s.hordeYears || []).includes(s.year) ? 'horde' : s.war[Math.floor(rand(s) * s.war.length)]);
     if (s.blessing && s.year === 16) { applyBlessing(s, s.blessing); s.blessed = s.blessing; s.blessing = null; }
     drawHand(s);
     // La carte pillée l'an dernier doit être jouée cette année, en plus d'une carte de la main
@@ -336,6 +376,7 @@
       else if (c.fx === 'castle') s.grid[CENTER].lvl++;
       else if (c.fx === 'farms') s.grid.forEach(b => { if (b && b.id === 'ferme' && b.lvl < MAX_LVL) b.lvl++; });
       else if (c.fx === 'battle') s.pending.push(c.b);
+      else if (c.fx === 'allLvl') { s.grid.forEach(b => { if (b && b.id !== 'chateau' && b.lvl < MAX_LVL) b.lvl++; }); s.gold += 10; }
     } else if (c.kind === 'ench') {
       const b = s.grid[i]; b.enchs = enchList(b).concat(id); delete b.ench;
     } else if (c.kind === 'tome') {
@@ -366,12 +407,13 @@
 
   // Bonus reçus par une case de la part des auras voisines
   function buffsAt(s, i) {
-    const out = { hp: 0, dmg: 0, regen: 0, rate: 0, necro: 0, spd: 0, champ: 0 };
+    const out = { hp: 0, dmg: 0, regen: 0, rate: 0, necro: 0, spd: 0, champ: 0, burn: 0 };
     neighbours(i).forEach(n => {
-      const b = s.grid[n]; if (!b) return; const c = CARDS[b.id]; if (!c || c.kind !== 'aura') return;
+      const b = s.grid[n]; if (!b) return; const c0 = CARDS[b.id]; if (!c0) return; const c = c0.kind === 'aura' ? c0 : c0.aura; if (!c) return;
       const m = b.id === 'forge' && adjHas(s, n, 'mine') ? 1.5 : 1;
       out.hp += (c.hp || 0) * b.lvl; out.dmg += (c.dmg || 0) * b.lvl * m; out.regen += (c.regen || 0) * b.lvl;
       out.rate += (c.rate || 0) * b.lvl; out.necro += (c.necro || 0) * b.lvl; out.spd += (c.spd || 0) * b.lvl; out.champ += (c.champ || 0) * b.lvl;
+      out.burn = Math.max(out.burn, (c.burn || 0) * b.lvl);
     });
     out.necro = Math.min(0.9, out.necro);
     return out;
@@ -386,14 +428,15 @@
     const b = s.grid[i]; if (!b) return null;
     const type = b.id === 'chateau' ? 'garde' : (CARDS[b.id] || {}).unit; if (!type) return null;
     const sk = SKILLS[type]; if (!sk) return null;
-    let k = 0;
+    let k = 0; const nx = sk.need !== null && adjHas(s, i, 'l_nexus');
     if (sk.need === null) k = 1;
     else if (type === 'garde' || type === 'geant') k = adjCount(s, i, n => isMil(s, n));
     else if (type === 'tour') k = adjCount(s, i, n => s.grid[n] && s.grid[n].id === 'archerie');
     else if (type === 'chevalier') k = 1; // la charge est toujours active, le lien ajoute un chevalier
     else if (type === 'faucon') k = adjCount(s, i, n => s.grid[n] && s.grid[n].id === 'tour');
     else k = adjHas(s, i, sk.need) ? 1 : 0;
-    const link = sk.need === null ? false : type === 'chevalier' ? adjHas(s, i, 'ferme') : type === 'loup' ? adjHas(s, i, 'bosquet') : k > 0;
+    if (nx) k = Math.max(k, 1);
+    const link = sk.need === null ? false : nx || (type === 'chevalier' ? adjHas(s, i, 'ferme') : type === 'loup' ? adjHas(s, i, 'bosquet') : k > 0);
     return { type, skill: sk, active: k > 0, link, k };
   }
   function linkCount(s) { let n = 0; s.grid.forEach((b, i) => { const x = skillInfo(s, i); if (x && x.link) n += Math.max(1, x.k); }); return n; }
@@ -410,9 +453,10 @@
     if (c.kind === 'tour') return 1;
     if (c.kind !== 'bat') return 0;
     let n = Math.ceil(c.per * b.lvl) + s.decrees.filter(d => d === 'recrue').length;
-    if ((c.unit === 'chevalier' && adjHas(s, i, 'ferme')) || (c.unit === 'loup' && adjHas(s, i, 'bosquet'))) n++;
+    const nx = adjHas(s, i, 'l_nexus');
+    if ((c.unit === 'chevalier' && (nx || adjHas(s, i, 'ferme'))) || (c.unit === 'loup' && (nx || adjHas(s, i, 'bosquet')))) n++;
     if (c.unit === 'faucon') n += adjCount(s, i, x => s.grid[x] && s.grid[x].id === 'tour');
-    if ((c.unit === 'lancier' && adjHas(s, i, 'caserne')) || (c.unit === 'golem' && adjHas(s, i, 'mine'))) n++;
+    if ((c.unit === 'lancier' && (nx || adjHas(s, i, 'caserne'))) || (c.unit === 'golem' && (nx || adjHas(s, i, 'mine')))) n++;
     neighbours(i).forEach(x => { const t = s.grid[x]; if (t && t.id === 'taverne') n += t.lvl; });
     return n;
   }
@@ -431,6 +475,7 @@
       let hpM = Math.max(0.3, 1 + bf.hp + gHp), dmgM = 1 + bf.dmg + gDmg, rngM = 1;
       if (CARDS[b.id] && CARDS[b.id].kind === 'tour') { hpM *= 1 + 0.5 * (b.lvl - 1); dmgM *= (1 + 0.5 * (b.lvl - 1)) * (1 + 0.5 * sent); rngM = 1 + 0.25 * sent; }
       if (type === 'garde') { hpM *= 1 + 0.1 * (b.lvl - 1); }
+      const cc = CARDS[b.id]; if (cc) { hpM *= 1 + (cc.hpB || 0); dmgM *= 1 + (cc.dmgB || 0); }
       // Compétences liées aux cartes voisines
       const si = skillInfo(s, i); let burn = 1;
       if (si && si.link) {
@@ -447,18 +492,19 @@
       const critB = type === 'assassin' && si && si.link ? 0.2 : 0;
       const splashM = type === 'catapulte' && si && si.link ? 1.5 : 1;
       const healM = type === 'moine' && si && si.link ? 2 : 1;
-      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: enchList(b), burn, rateM: 1 / (1 + bf.rate), necro: bf.necro, healM, spdM: 1 + bf.spd, champM: 1 + bf.champ, critB, splashM });
+      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: enchList(b), burn, rateM: 1 / (1 + bf.rate), necro: bf.necro, healM, spdM: 1 + bf.spd, champM: 1 + bf.champ, critB, splashM, burnAdd: bf.burn });
     });
     // Gardien : chaque Antre du géant protège les bâtiments militaires voisins
     s.grid.forEach((b, i) => {
-      if (!b || b.id !== 'antre') return;
+      if (!b || !CARDS[b.id] || CARDS[b.id].unit !== 'geant') return;
       neighbours(i).forEach(n => { const g = groups.find(x => x.cell === n); if (g && isMil(s, n)) g.hpM *= 1.2; });
     });
     return groups;
   }
 
-  const K = { a: 2.3, b: 1.62, c: 0.115, m: 0.0375 };
+  const K = { a: 2.3, b: 1.9, c: 0.15, m: 0.05 };
   function enemyBudget(y) { return K.a + K.b * y + K.c * y * y; }
+  const BOSS = { minions: 0.7, hp: 1, dmg: 1 };
   function enemyMult(y) { return 1 + K.m * (y - 1); }
 
   function enemyArmyFor(s) { return enemyArmy(s.attacker, s.year, diffOf(s).m); }
@@ -472,6 +518,11 @@
       if (n > 0) groups.push({ type, n, hpM: m, dmgM: m, rngM: 1, regen: 0 });
     });
     if (!groups.length) groups.push({ type: Object.keys(rv.mix)[0], n: 1, hpM: m, dmgM: m, rngM: 1, regen: 0 });
+    if (rv.boss) {
+      groups.forEach(g => { g.n = Math.max(1, Math.round(g.n * BOSS.minions)); g.necro = rv.necro || 0; });
+      const f = enemyBudget(year) / enemyBudget(rv.year), d = dm || 1;
+      groups.push({ type: rv.boss, n: 1, hpM: m * d * f * BOSS.hp, dmgM: m * d * Math.sqrt(f) * BOSS.dmg, rngM: 1, regen: 0, boss: 1 });
+    }
     return groups;
   }
 
@@ -483,7 +534,7 @@
     if (g.champ && g.ench && g.ench.length) { applyEnch(o, g.ench); if (g.champM > 1) { o.max *= g.champM; o.dmg *= g.champM; } }
     return { name: u.name, hp: Math.round(o.max), dmg: Math.round(o.dmg * 10) / 10, cd: Math.round(o.cd0 * 100) / 100, dps: Math.round(o.dmg * (1 + o.crit) / o.cd0 * 10) / 10,
       crit: Math.round(o.crit * 100), rng: Math.round(u.rng * rngM), spd: Math.round(o.spd), splash: u.splash ? Math.round(u.splash * (g.splashM || 1)) : 0, cost: u.cost, regen: g.regen || 0, fixed: !!u.fixed,
-      heal: Math.round((u.heal || 0) * (g.healM || 1) * hpM * 10) / 10, steal: o.steal || 0, chill: o.chill || 0, armor: o.armor || 0, rebirth: o.rebirth || 0, thorns: o.thorns || 0, dodge: o.dodge || 0 };
+      heal: Math.round((u.heal || 0) * (g.healM || 1) * hpM * 10) / 10, steal: o.steal || 0, chill: o.chill || 0, armor: o.armor || 0, rebirth: o.rebirth || 0, thorns: o.thorns || 0, dodge: o.dodge || 0, poison: o.poison || 0 };
   }
 
   function armyPower(groups) {
@@ -496,7 +547,7 @@
   function applyEnch(o, ids) {
     ids = [].concat(ids || []).filter(id => CARDS[id] && CARDS[id].ench);
     if (!ids.length) return o;
-    let hp = 1, dmg = 1, spd = 1, speed = 1, crit = 0, steal = 0, chill = 0, keep = 1 - (o.armor || 0), rebirth = 0, thorns = 0, dodge = 0;
+    let hp = 1, dmg = 1, spd = 1, speed = 1, crit = 0, steal = 0, chill = 0, keep = 1 - (o.armor || 0), rebirth = 0, thorns = 0, dodge = 0, poison = 0;
     ids.forEach(id => {
       const e = CARDS[id].ench;
       if (e.hp) hp += e.hp - 1;
@@ -505,8 +556,9 @@
       if (e.rate) speed += 1 / e.rate - 1;
       crit += e.crit || 0; steal += e.steal || 0; thorns += e.thorns || 0; dodge = 1 - (1 - dodge) * (1 - (e.dodge || 0)); chill = Math.max(chill, e.chill || 0) + (chill && e.chill ? 1 : 0);
       if (e.armor) keep *= 1 - e.armor;
-      rebirth += e.rebirth || 0;
+      rebirth += e.rebirth || 0; poison += e.poison || 0;
     });
+    if (poison) { o.burnDps = Math.max(o.burnDps || 0, poison); o.poison = poison; }
     o.ench = ids.slice(); o.max *= hp; o.hp = o.max; o.dmg *= dmg; o.spd *= spd; o.cd0 /= speed;
     o.crit = Math.min(1, (o.crit || 0) + crit); o.steal = Math.min(1.5, steal); o.chill = Math.max(o.chill || 0, chill); o.armor = 1 - keep; o.rebirth = rebirth; o.thorns = thorns; o.dodge = Math.min(0.75, dodge);
     if (o.r) o.r *= 1.2 + 0.05 * Math.min(4, ids.length - 1);
@@ -529,7 +581,9 @@
       const o = { side, type: g.type, x, y, hp, max: hp, dmg: u.dmg * g.dmgM, rng: u.rng * g.rngM, spd: u.spd * (g.spdM || 1), cd0: u.cd * (g.rateM || 1), cd: R() * u.cd, r: u.r, crit: (u.crit || 0) + (g.critB || 0), armor: u.armor || 0, chill: u.chill || 0, antiBig: u.antiBig, stalker: u.stalker,
         proj: u.proj, splash: u.splash ? u.splash * (g.splashM || 1) : 0, fixed: u.fixed, regen: g.regen || 0, tgt: null, rt: 0, alive: true, hit: 0, face: side === 'p' ? -1 : 1, slow: 0,
         charge: g.type === 'chevalier', burnDps: g.type === 'mage' || g.type === 'dragonnet' ? 2 * (g.burn || 1) : g.type === 'brasero' ? 3 : 0,
-        heal: (u.heal || 0) * (g.healM || 1) * (g.hpM || 1), necro: g.necro || 0, burnT: 0, burnV: 0, revive: g.type === 'squelette' && R() < 0.3 };
+        heal: (u.heal || 0) * (g.healM || 1) * (g.hpM || 1), necro: g.necro || 0, burnT: 0, burnV: 0, revive: g.type === 'squelette' && R() < 0.3, boss: u.boss };
+      if (g.type === 'dragon') o.burnDps = 4;
+      if (g.burnAdd) o.burnDps = Math.max(o.burnDps, g.burnAdd);
       if (champ && g.ench && g.ench.length) { applyEnch(o, g.ench); if (g.champM > 1) { o.max *= g.champM; o.hp = o.max; o.dmg *= g.champM; } }
       self.units.push(o);
     }
@@ -555,6 +609,8 @@
     });
     if (this.effects.includes('brume')) this.units.forEach(u => { if (u.side === 'e') { u.max *= 0.8; u.hp = u.max; } });
     if (this.effects.includes('recrues')) for (let k = 0; k < 6; k++) add('p', { type: 'soldat', hpM: 1, dmgM: 1, rngM: 1, n: 1 }, W / 2 + (k - 2.5) * 14, H / 2 + 120);
+    if (this.effects.includes('chasse')) for (let k = 0; k < 6; k++) add('p', { type: 'loup', hpM: 1, dmgM: 1, rngM: 1, n: 1 }, W / 2 + (k - 2.5) * 14, H / 2 + 100);
+    if (this.effects.includes('hiver')) this.units.forEach(u => { if (u.side === 'e') { u.max *= 0.9; u.hp = u.max; } });
     if (this.effects.includes('braises')) this.units.forEach(u => { if (u.side === 'e') { u.hp *= 0.7; } });
   }
 
@@ -564,7 +620,7 @@
     if (this.done) return;
     this.t += dt;
     const us = this.units, live = us.filter(u => u.alive);
-    const slowE = this.effects.includes('blizzard') && this.t < 10 ? 0.5 : 1;
+    const slowE = (this.effects.includes('blizzard') && this.t < 10) || this.effects.includes('hiver') ? 0.5 : 1;
     for (const u of live) {
       if (!u.alive) continue;
       u.cd -= dt; if (u.hit > 0) u.hit -= dt; if (u.slow > 0) u.slow -= dt;
@@ -672,7 +728,8 @@
     const rv = rivalById(s.attacker);
     let loot = null;
     s.queue = eventsFor(s.year);
-    if (win) { s.gold += 3 + Math.floor(s.year / 3); loot = pickN(s, rv.loot, 3); s.lootOpts = loot; s.log.push({ y: s.year, r: rv.id, w: 1 }); }
+    if (win) { s.gold += 3 + Math.floor(s.year / 3) + (rv.isBoss ? 10 : 0);
+      loot = pickN(s, rv.loot.concat(rv.sig || []), 3); s.lootOpts = loot; s.log.push({ y: s.year, r: rv.id, w: 1 }); }
     else { s.lives--; s.log.push({ y: s.year, r: rv.id, w: 0 }); }
     s.best = Math.max(s.best, s.year);
     if (s.lives <= 0) { s.over = true; s.phase = 'over'; return { loot: null }; }
@@ -730,7 +787,7 @@
     startYear(s, false);
   }
 
-  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, DIFFS, DEFAULT_OPTS, diffOf, yearsOf, enemyArmyFor, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
+  const api = { BOSSES, BOSS, LEGENDS, bossFor, K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, DIFFS, DEFAULT_OPTS, diffOf, yearsOf, enemyArmyFor, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
     newGame, income, canPlay, playable, play, discardLoot, ready, cardAt, pass, reroll, rerollCost, unlock, canUnlock, plotCost, upgrade, upgradeCost,
     buffsAt, ecoGold, enchList, MAX_ENCH, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
     needsDecree, addDecree, nextYear, continueEndless: s => { s.year++; startYear(s, false); }, neighbours, rng };

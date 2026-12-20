@@ -19,6 +19,8 @@ La partie est sauvegardée sur l'appareil (localStorage). L'écran d'accueil per
 - Les enchantements transforment une unité d'un bâtiment en champion.
 - En guerre contre 3 maisons ; l'une attaque chaque année (combat automatique). 3 vies, objectif : 25 ans.
 - Calendrier d'événements : conseil royal (ans 4, 14, 21), prophète (6, bénédiction à l'an 16), nouvelle guerre (8), marchands (10, 25), terrains offerts (12, 19), offre de paix (23). Une horde neutre attaque deux fois.
+- Cartes exclusives : chaque armée rivale (et la horde) a 2 cartes qu'on ne gagne qu'en la battant.
+- Boss tous les 10 ans (Roi-Liche an 10, Wyrm d'obsidienne an 20, Colosse de fer an 30) : le battre donne 10 or et 1 carte légendaire multicolore au choix parmi 3.
 - Plusieurs enchantements (jusqu'à 5) se cumulent sur le même champion.
 
 ## Fichiers
