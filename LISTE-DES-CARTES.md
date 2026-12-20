@@ -1,6 +1,6 @@
-# Couronnes de Braise : liste des cartes (version 8)
+# Couronnes de Braise : liste des cartes (version 9)
 
-77 cartes : 57 de base, 12 exclusives aux armées rivales, 8 légendaires. Les effets sont ceux du code du jeu. Le niveau d'un bâtiment monte quand on pose la même carte dessus.
+83 cartes : 63 de base, 12 exclusives aux armées rivales, 8 légendaires. Les effets sont ceux du code du jeu. Le niveau d'un bâtiment monte quand on pose la même carte dessus.
 
 ## Bâtiments militaires (13)
 
@@ -60,6 +60,15 @@
 - **Trésor de guerre** : Gagnez 15 or.
 - **Levée en masse** : Prochain combat : 6 soldats rejoignent le château.
 - **Cri de guerre** : Prochain combat : vos unités +40 % attaque pendant 15 s.
+
+## Destruction (frappent l'armée ennemie au prochain combat, force qui suit l'année) (6)
+
+- **Météore** : Prochain combat : à 3 s, un météore s'écrase sur le plus gros groupe ennemi (lourds dégâts dans une large zone).
+- **Foudre en chaîne** : Prochain combat : 3 éclairs (à 2, 5 et 8 s) frappent l'ennemi le plus solide et lui retirent 35 % de ses PV max.
+- **Séisme** : Prochain combat : à 1 s, tous les ennemis perdent 15 % de leurs PV max et sont ralentis 3 s.
+- **Contrat d'assassin** : Prochain combat : l'ennemi le plus puissant est éliminé dès le début (un boss perd 25 % de ses PV).
+- **Incendie** : Prochain combat : tous les ennemis brûlent pendant 8 s.
+- **Sabotage** : Prochain combat : 20 % des troupes ennemies ne viennent pas (le boss vient toujours).
 
 ## Tomes (4)
 
