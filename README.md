@@ -9,7 +9,7 @@ Jeu de stratégie roguelite pour mobile, inspiré du genre « constructeur de ro
 2. Toucher **Partager**, puis **Sur l'écran d'accueil**.
 3. Lancer le jeu depuis l'icône : il s'ouvre en plein écran et fonctionne hors ligne après la première ouverture.
 
-La partie est sauvegardée sur l'appareil (localStorage).
+La partie est sauvegardée sur l'appareil (localStorage). L'écran d'accueil permet de continuer, de régler une nouvelle partie (difficulté, durée, vies) et affiche le numéro de version. Le bouton « Mettre à jour » vide le cache et recharge la dernière version.
 
 ## Règles en bref
 - Grille 5×5, château au centre. Chaque année : 3 cartes tirées au hasard, on en joue une. Après une victoire, la carte butin doit aussi être jouée.
@@ -24,5 +24,5 @@ La partie est sauvegardée sur l'appareil (localStorage).
 ## Fichiers
 - `index.html` : interface (HTML/CSS/JS sans dépendance).
 - `core.js` : logique du jeu, sans DOM (testable sous Node).
-- `sw.js`, `manifest.webmanifest`, `icons/` : PWA. **Après chaque modification, changer `VERSION` dans `sw.js`.**
+- `sw.js`, `manifest.webmanifest`, `icons/` : PWA. **Après chaque modification, changer `VERSION` dans `sw.js` et `APP_VERSION` dans `index.html`.**
 - `outils/simulation-equilibrage.js` : bot d'équilibrage. `node outils/simulation-equilibrage.js ./core.js` (option : `N=200` pour le nombre de parties).

@@ -1,5 +1,5 @@
 /* Service worker : permet de jouer hors ligne. Changer VERSION à chaque mise à jour du jeu. */
-const VERSION = 'couronnes-v5';
+const VERSION = 'couronnes-v6';
 const FILES = ['./', './index.html', './core.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const cacheable = url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!cacheable) return;
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, url.origin === location.origin ? { cache: 'no-store' } : {}).then(res => {
       if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))

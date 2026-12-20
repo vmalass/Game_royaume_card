@@ -101,6 +101,22 @@ footer{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
 .unit h3 em{font:500 13px "Alegreya Sans",sans-serif;color:var(--dim);font-style:normal}
 ul.rules{margin:0;padding-left:18px;color:var(--ink);display:grid;gap:4px;font-size:15px}
 /* combat */
+#home{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 80% at 50% 0%,#4a1a34,var(--bg) 60%,var(--deep));overflow:auto;display:none;
+padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 16px)}
+#home.on{display:block}
+.hwrap{max-width:460px;margin:0 auto;display:grid;gap:14px;text-align:center}
+.hwrap .crest{width:110px;height:110px;margin:0 auto}
+.hwrap h1{font-size:clamp(30px,9vw,44px)}
+.hwrap .sub{margin:-6px 0 4px;color:var(--dim)}
+.set{background:var(--bg2);border-radius:18px;padding:14px;display:grid;gap:8px;text-align:left}
+.set h3{margin:0;font:700 18px Cinzel,serif;color:var(--gold)}
+.set label{font-size:13px;color:var(--dim);margin-top:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{background:var(--deep);font-weight:700;font-size:14px;padding:4px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2b0f1f}
+#hVer{color:var(--dim);font-size:13px}
+h1 button{all:unset;cursor:pointer}
+h1 button:focus-visible{outline:3px solid var(--gold)}
 #battle{position:fixed;inset:0;background:var(--deep);z-index:20;display:none;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);gap:8px}
 #battle.on{display:grid}
 #battle .hud{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:560px;width:100%;margin:0 auto}
@@ -119,7 +135,7 @@ ul.rules{margin:0;padding-left:18px;color:var(--ink);display:grid;gap:4px;font-s
 <body>
 <div id="app">
   <header>
-    <h1>Couronnes de Braise</h1>
+    <h1><button id="bMenu" aria-label="Menu principal">Couronnes de Braise</button></h1>
     <div class="stats">
       <span class="stat" title="Année"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#f6ecdf" stroke-width="1.6"/><path d="M8 4v4l3 2" stroke="#f6ecdf" stroke-width="1.6" fill="none"/></svg><span id="sYear">1</span></span>
       <span class="stat" title="Vies"><svg viewBox="0 0 16 16"><path d="M8 14S1.5 10 1.5 5.6A3.3 3.3 0 0 1 8 4a3.3 3.3 0 0 1 6.5 1.6C14.5 10 8 14 8 14z" fill="#ff5d5d"/></svg><span id="sLives">3</span></span>
@@ -146,6 +162,23 @@ ul.rules{margin:0;padding-left:18px;color:var(--ink);display:grid;gap:4px;font-s
   <canvas id="cv"></canvas>
   <div class="ctl"><button class="btn" id="bSpeed">Vitesse x1</button><button class="btn" id="bSkip">Résultat direct</button></div>
   <div id="result"><div><h2 id="rTitle"></h2><p id="rText"></p><button class="btn go" id="bCont">Continuer</button></div></div>
+</div>
+<div id="home">
+  <div class="hwrap">
+    <svg class="crest" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="15" fill="#3d1830"/><g transform="translate(6 6) scale(0.7)"><path d="M6 36V16h5v4h4v-8h4v-6h2v6h4v8h4v-4h5v20z" fill="#e8dcc8"/><path d="M17 36v-7a3 3 0 0 1 6 0v7z" fill="#5a3a48"/></g><path d="M11 33h18" stroke="#f2c14e" stroke-width="1.6" stroke-linecap="round"/><path d="M13 9l2.5 3 2-4 2.5 4 2.5-4 2 4 2.5-3-1 5h-12z" fill="#f2c14e"/></svg>
+    <h1>Couronnes de Braise</h1>
+    <p class="sub">Bâtissez votre royaume carte par carte, liez vos bâtiments et tenez face aux maisons rivales.</p>
+    <div id="hContinue"></div>
+    <section class="set">
+      <h3>Nouvelle partie</h3>
+      <label>Difficulté</label><div class="seg" data-k="diff"></div>
+      <label>Durée du règne</label><div class="seg" data-k="years"></div>
+      <label>Vies</label><div class="seg" data-k="lives"></div>
+      <button class="btn go" id="hNew">Commencer</button>
+    </section>
+    <div class="row" style="display:flex;gap:8px"><button class="btn" id="hRules" style="flex:1">Règles</button><button class="btn" id="hUpdate" style="flex:1">Mettre à jour</button></div>
+    <small id="hVer"></small>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -244,12 +277,12 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e
 
 // ---------- Rendu ----------
 function render() {
-  $('sYear').textContent = s.year + '/' + C.YEARS;
+  $('sYear').textContent = s.year + '/' + C.yearsOf(s);
   $('sLives').textContent = s.lives;
   $('sGold').textContent = s.gold;
   $('sDeck').textContent = s.deck.length;
   // Rival
-  const rv = rival(s.attacker), eg = C.enemyArmy(s.attacker, s.year), pp = C.armyPower(C.playerArmy(s)), ep = C.armyPower(eg);
+  const rv = rival(s.attacker), eg = C.enemyArmyFor(s), pp = C.armyPower(C.playerArmy(s)), ep = C.armyPower(eg);
   const comp = eg.map(g => g.n + ' ' + C.UNITS[g.type].name.toLowerCase() + (g.n > 1 ? 's' : '')).join(' · ');
   const r = $('rival'); r.style.setProperty('--rc', rv.col);
   r.innerHTML = `<span class="crest">${icon(RIVAL_ICON[rv.id])}</span><b>${esc(rv.name)} attaque</b><small>${esc(comp)}</small>
@@ -337,7 +370,7 @@ function bestiary() {
   openSheet(`<h2>Unités</h2><p>Valeurs de base, avant bonus.</p>${Object.keys(C.UNITS).map(t => unitCard(t)).join('')}${STAT_NOTE}<button class="btn" data-a="close">Fermer</button>`);
 }
 function enemyInfo() {
-  const rv = rival(s.attacker), eg = C.enemyArmy(s.attacker, s.year);
+  const rv = rival(s.attacker), eg = C.enemyArmyFor(s);
   openSheet(`<h2>${esc(rv.name)}</h2><p>Armée de l'année ${s.year}. Les ennemis gagnent ${Math.round((eg[0].hpM - 1) * 100)} % de PV et d'attaque cette année (+${fmt(C.K.m * 100)} % par an).</p>${eg.map(g => unitCard(g.type, g, g.n)).join('')}${STAT_NOTE}<button class="btn" data-a="close">Fermer</button>`);
 }
 
@@ -385,7 +418,7 @@ function showPhase() {
   } else if (s.phase === 'over') {
     openSheet(`<h2>Le royaume est tombé</h2><p>Vous avez tenu ${s.year} an${s.year > 1 ? 's' : ''}. Victoires : ${s.log.filter(l => l.w).length}, défaites : ${s.log.filter(l => !l.w).length}.</p><p>Meilleur règne : ${bestYear()} ans.</p><button class="btn go" data-a="new">Nouvelle partie</button>`, true);
   } else if (s.phase === 'victory') {
-    openSheet(`<h2>Règne légendaire</h2><p>Votre couronne a tenu ${C.YEARS} ans face aux cinq maisons rivales, avec ${s.lives} vie${s.lives > 1 ? 's' : ''} restante${s.lives > 1 ? 's' : ''}.</p><div class="row"><button class="btn" data-a="new">Nouvelle partie</button><button class="btn go" data-a="endless">Continuer (sans fin)</button></div>`, true);
+    openSheet(`<h2>Règne légendaire</h2><p>Votre couronne a tenu ${C.yearsOf(s)} ans face aux cinq maisons rivales, avec ${s.lives} vie${s.lives > 1 ? 's' : ''} restante${s.lives > 1 ? 's' : ''}.</p><div class="row"><button class="btn" data-a="new">Nouvelle partie</button><button class="btn go" data-a="endless">Continuer (sans fin)</button></div>`, true);
   } else if (s.phase === 'next') { afterLoot(); }
   else closeSheet();
 }
@@ -419,7 +452,7 @@ function showEvent(e) {
 function finishAndGo(v) { C.finishEvent(s, v || null); afterLoot(); }
 
 function intro() {
-  openSheet(`<h2>Couronnes de Braise</h2><p>Cinq maisons rivales convoitent votre trône. Tenez ${C.YEARS} ans.</p>
+  openSheet(`<h2>Couronnes de Braise</h2><p>Cinq maisons rivales convoitent votre trône. Tenez ${C.yearsOf(s)} ans (${esc(C.diffOf(s).name)}, ${s.opts.lives} vie${s.opts.lives > 1 ? 's' : ''}).</p>
   <ul class="rules">
     <li>Chaque année, jouez <b>une carte</b> parmi 3 tirées au hasard. Après une victoire, vous devez aussi jouer la <b>carte butin</b>.</li>
     <li>Une carte posée sur un bâtiment identique le fait <b>monter de niveau</b>.</li>
@@ -467,7 +500,7 @@ $('sheet').addEventListener('click', e => {
   else if (a === 'ev') finishAndGo(el.dataset.v);
   else if (a === 'buy') { if (C.buy(s, +el.dataset.v)) toast('Carte ajoutée au paquet'); save(); render(); showEvent('merchant'); }
   else if (a === 'decree') { C.addDecree(s, el.dataset.v); s.decreedYear = s.year; afterLoot(); }
-  else if (a === 'new') { s = C.newGame(); sel = null; closeSheet(); render(); intro(); }
+  else if (a === 'new') { closeSheet(); showHome(); }
   else if (a === 'units') bestiary();
   else if (a === 'endless') { C.continueEndless(s); closeSheet(); render(); }
 });
@@ -595,15 +628,51 @@ function draw() {
 }
 
 // ---------- Démarrage ----------
+// ---------- Écran d'accueil ----------
+const APP_VERSION = 6;
+const OPT_CHOICES = { diff: C.DIFFS.map(d => [d.id, d.name]), years: [[15, '15 ans'], [25, '25 ans'], [35, '35 ans']], lives: [[1, '1'], [3, '3'], [5, '5']] };
+let opts = Object.assign({}, C.DEFAULT_OPTS);
+try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-opts')) || {}); } catch (e) {}
+let confirmNew = false;
+function showHome() {
+  cancelAnimationFrame(raf); $('battle').classList.remove('on'); closeSheet();
+  confirmNew = false;
+  const live = s && !s.over && s.phase !== 'victory';
+  $('hContinue').innerHTML = live ? `<button class="btn go" id="hCont" style="width:100%">Continuer la partie<br><small style="font:500 13px 'Alegreya Sans'">An ${s.year}/${C.yearsOf(s)} · ${s.lives} vie${s.lives > 1 ? 's' : ''} · ${esc(C.diffOf(s).name)}</small></button>` : '';
+  document.querySelectorAll('.seg').forEach(el => {
+    const k = el.dataset.k;
+    el.innerHTML = OPT_CHOICES[k].map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(opts[k]) === String(v)}">${l}</button>`).join('');
+  });
+  $('hNew').textContent = 'Commencer';
+  $('hVer').textContent = 'Version ' + APP_VERSION + ' · meilleur règne : ' + bestYear0() + ' ans';
+  $('home').classList.add('on');
+}
+function bestYear0() { try { return +localStorage.getItem(KEY + '-best') || 0; } catch (e) { return 0; } }
+function hideHome() { $('home').classList.remove('on'); }
+$('home').addEventListener('click', e => {
+  const seg = e.target.closest('.seg button');
+  if (seg) { const k = seg.parentElement.dataset.k; opts[k] = k === 'diff' ? seg.dataset.v : +seg.dataset.v; try { localStorage.setItem(KEY + '-opts', JSON.stringify(opts)); } catch (er) {} confirmNew = false; return showHome(); }
+  if (e.target.closest('#hCont')) { hideHome(); if (s.phase === 'battle') { render(); startBattle(); } else { render(); showPhase(); } return; }
+});
+$('hNew').addEventListener('click', () => {
+  const live = s && !s.over && s.phase !== 'victory';
+  if (live && !confirmNew) { confirmNew = true; $('hNew').textContent = 'Confirmer : la partie en cours sera perdue'; return; }
+  s = C.newGame(null, opts); sel = null; hideHome(); render(); intro();
+});
+$('hRules').addEventListener('click', () => { if (!s) s = C.newGame(null, opts); hideHome(); render(); intro(); });
+$('hUpdate').addEventListener('click', async () => {
+  $('hUpdate').textContent = 'Mise à jour…';
+  try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {}
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+  location.reload();
+});
+$('bMenu').addEventListener('click', () => { if (battle && !battle.done && $('battle').classList.contains('on')) return; save(); showHome(); });
+
 function load(data) {
   let saved = data && data.s;
   if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (saved && saved.v === 1 && Array.isArray(saved.grid)) { try { s = C.migrate(saved); } catch (e) { s = null; } } else s = null;
-  const fresh = !s;
-  if (fresh) s = C.newGame();
-  if (s.phase === 'battle') { render(); startBattle(); return; }
-  render();
-  if (fresh) intro(); else showPhase();
+  showHome();
 }
 // PWA : service worker pour le jeu hors ligne (ignoré si non disponible)
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}

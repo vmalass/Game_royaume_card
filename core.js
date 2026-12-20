@@ -158,7 +158,19 @@
     return out;
   }
 
-  function newGame(seed) {
+  // Réglages de partie
+  const DIFFS = [
+    { id: 'facile',    name: 'Facile',    m: 0.75, gold: 10 },
+    { id: 'normal',    name: 'Normal',    m: 1,    gold: 5 },
+    { id: 'difficile', name: 'Difficile', m: 1.25, gold: 5 },
+    { id: 'legende',   name: 'Légende',   m: 1.5,  gold: 0 },
+  ];
+  const DEFAULT_OPTS = { diff: 'normal', years: 25, lives: 3 };
+  function diffOf(s) { return DIFFS.find(d => d.id === ((s && s.opts) || DEFAULT_OPTS).diff) || DIFFS[1]; }
+  function yearsOf(s) { return ((s && s.opts) || DEFAULT_OPTS).years || YEARS; }
+
+  function newGame(seed, opts) {
+    opts = Object.assign({}, DEFAULT_OPTS, opts || {});
     seed = seed == null ? Math.floor(Math.random() * 1e9) : seed;
     const grid = Array.from({ length: GRID * GRID }, () => null);
     const unlocked = Array.from({ length: GRID * GRID }, (_, i) => {
@@ -168,7 +180,7 @@
     grid[CENTER] = { id: 'chateau', lvl: 1 };
     grid[CENTER + GRID] = { id: 'caserne', lvl: 1 };
     const s = {
-      v: 1, seed, year: 1, lives: 3, gold: 5, grid, unlocked, extraPlots: 0,
+      v: 1, seed, opts, year: 1, lives: opts.lives, gold: (DIFFS.find(d => d.id === opts.diff) || DIFFS[1]).gold, grid, unlocked, extraPlots: 0,
       deck: START_DECK.slice(), hand: [], played: false, rerolls: 0,
       decrees: [], pending: [], attacker: null, phase: 'plan', over: false, won: false, best: 0,
       log: [],
@@ -187,6 +199,7 @@
   // Met à niveau une sauvegarde d'une version précédente
   function migrate(s) {
     initWar(s);
+    if (!s.opts) s.opts = Object.assign({}, DEFAULT_OPTS);
     if (!s.queue) s.queue = [];
     if (s.freePlots == null) s.freePlots = 0;
     if (s.phase === 'decree') { s.phase = 'event'; s.queue = ['council']; }
@@ -411,9 +424,10 @@
   function enemyBudget(y) { return K.a + K.b * y + K.c * y * y; }
   function enemyMult(y) { return 1 + K.m * (y - 1); }
 
-  function enemyArmy(rivalId, year) {
+  function enemyArmyFor(s) { return enemyArmy(s.attacker, s.year, diffOf(s).m); }
+  function enemyArmy(rivalId, year, dm) {
     const rv = rivalById(rivalId);
-    const B = enemyBudget(year) * (rv.boost || 1), m = enemyMult(year);
+    const B = enemyBudget(year) * (rv.boost || 1) * (dm || 1), m = enemyMult(year);
     const tot = Object.values(rv.mix).reduce((a, b) => a + b, 0);
     const groups = [];
     Object.entries(rv.mix).forEach(([type, w]) => {
@@ -604,7 +618,7 @@
   Battle.prototype.run = function (maxT) { while (!this.done && this.t < (maxT || 90)) this.step(1 / 30); return this.win; };
 
   function makeBattle(s) {
-    const b = new Battle(playerArmy(s), enemyArmy(s.attacker, s.year), { seed: s.seed + s.year * 7919, effects: s.pending.slice() });
+    const b = new Battle(playerArmy(s), enemyArmyFor(s), { seed: s.seed + s.year * 7919, effects: s.pending.slice() });
     return b;
   }
 
@@ -668,12 +682,12 @@
   function addDecree(s, id) { s.decrees.push(id); }
 
   function nextYear(s) {
-    if (s.year >= YEARS && !s.won) { s.won = true; s.phase = 'victory'; return; }
+    if (s.year >= yearsOf(s) && !s.won) { s.won = true; s.phase = 'victory'; return; }
     s.year++;
     startYear(s, false);
   }
 
-  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
+  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, DIFFS, DEFAULT_OPTS, diffOf, yearsOf, enemyArmyFor, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
     newGame, income, canPlay, playable, play, discardLoot, ready, cardAt, pass, reroll, rerollCost, unlock, canUnlock, plotCost, upgrade, upgradeCost,
     buffsAt, ecoGold, enchList, MAX_ENCH, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
     needsDecree, addDecree, nextYear, continueEndless: s => { s.year++; startYear(s, false); }, neighbours, rng };
