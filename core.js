@@ -240,10 +240,10 @@
 
   // Réglages de partie
   const DIFFS = [
-    { id: 'facile',    name: 'Facile',    m: 0.75, gold: 10 },
-    { id: 'normal',    name: 'Normal',    m: 1,    gold: 5 },
-    { id: 'difficile', name: 'Difficile', m: 1.25, gold: 5 },
-    { id: 'legende',   name: 'Légende',   m: 1.5,  gold: 0 },
+    { id: 'facile',    name: 'Facile',    m: 0.62, gold: 10 },
+    { id: 'normal',    name: 'Normal',    m: 0.78, gold: 5 },
+    { id: 'difficile', name: 'Difficile', m: 0.88, gold: 5 },
+    { id: 'legende',   name: 'Légende',   m: 0.95, gold: 0 },
   ];
   const DEFAULT_OPTS = { diff: 'normal', years: 25, lives: 3 };
   function diffOf(s) { return DIFFS.find(d => d.id === ((s && s.opts) || DEFAULT_OPTS).diff) || DIFFS[1]; }
