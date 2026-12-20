@@ -184,6 +184,16 @@
     const yrs = []; while (yrs.length < 2) { const y = 7 + Math.floor(rand(s) * 16); if (!yrs.includes(y) && y !== 8 && y !== 23) yrs.push(y); }
     s.hordeYears = yrs; s.queue = []; s.freePlots = 0;
   }
+  // Met à niveau une sauvegarde d'une version précédente
+  function migrate(s) {
+    initWar(s);
+    if (!s.queue) s.queue = [];
+    if (s.freePlots == null) s.freePlots = 0;
+    if (s.phase === 'decree') { s.phase = 'event'; s.queue = ['council']; }
+    s.grid.forEach(b => { if (b && b.ench) { b.enchs = [b.ench]; delete b.ench; } });
+    if (s.attacker !== 'horde' && !rivalById(s.attacker)) s.attacker = s.war[0];
+    return s;
+  }
   function rand(s) { const f = rng(s.seed); s.seed = (s.seed * 1103515245 + 12345) >>> 0; return f(); }
   function pickN(s, arr, n) {
     const pool = arr.slice(), out = [];
@@ -663,7 +673,7 @@
     startYear(s, false);
   }
 
-  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, rivalById, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
+  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
     newGame, income, canPlay, playable, play, discardLoot, ready, cardAt, pass, reroll, rerollCost, unlock, canUnlock, plotCost, upgrade, upgradeCost,
     buffsAt, ecoGold, enchList, MAX_ENCH, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
     needsDecree, addDecree, nextYear, continueEndless: s => { s.year++; startYear(s, false); }, neighbours, rng };

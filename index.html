@@ -253,7 +253,7 @@ function render() {
   const comp = eg.map(g => g.n + ' ' + C.UNITS[g.type].name.toLowerCase() + (g.n > 1 ? 's' : '')).join(' · ');
   const r = $('rival'); r.style.setProperty('--rc', rv.col);
   r.innerHTML = `<span class="crest">${icon(RIVAL_ICON[rv.id])}</span><b>${esc(rv.name)} attaque</b><small>${esc(comp)}</small>
-    <div class="bar">Vous ${pp}<i><span style="width:${100 * pp / (pp + ep)}%;background:var(--teal)"></span><span style="flex:1;background:${rv.col}"></span></i>${ep} eux</div><small style="grid-column:1/-1">${s.attacker === 'horde' ? 'Horde neutre : butin spécial si vous la battez. ' : ''}En guerre : ${s.war.map(id => esc(rival(id).name)).join(', ')}.${(() => { const y = nextEventYear(); return y ? ' Après le combat de l\'an ' + y + ' : ' + C.EVENTS[y].map(e => EV_NAME[e]).join(', ') + '.' : ''; })()}${s.blessing ? ' Bénédiction à l\'an 16 : ' + esc(C.BLESSINGS.find(b => b.id === s.blessing).name) + '.' : ''} Touchez pour les stats.</small>`;
+    <div class="bar">Vous ${pp}<i><span style="width:${100 * pp / (pp + ep)}%;background:var(--teal)"></span><span style="flex:1;background:${rv.col}"></span></i>${ep} eux</div><small style="grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.attacker === 'horde' ? 'Horde neutre : butin spécial si vous la battez. ' : ''}En guerre : ${s.war.map(id => esc(rival(id).name)).join(', ')}.${(() => { const y = nextEventYear(); return y ? ' Après le combat de l\'an ' + y + ' : ' + C.EVENTS[y].map(e => EV_NAME[e]).join(', ') + '.' : ''; })()}${s.blessing ? ' Bénédiction à l\'an 16 : ' + esc(C.BLESSINGS.find(b => b.id === s.blessing).name) + '.' : ''} Touchez pour les stats.</small>`;
   // Grille
   const selCard = sel != null ? C.CARDS[C.cardAt(s, sel)] : null;
   const auraCells = new Set();
@@ -598,7 +598,7 @@ function draw() {
 function load(data) {
   let saved = data && data.s;
   if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (saved && saved.v === 1 && Array.isArray(saved.grid)) s = saved; else s = null;
+  if (saved && saved.v === 1 && Array.isArray(saved.grid)) { try { s = C.migrate(saved); } catch (e) { s = null; } } else s = null;
   const fresh = !s;
   if (fresh) s = C.newGame();
   if (s.phase === 'battle') { render(); startBattle(); return; }
