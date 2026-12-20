@@ -4,7 +4,7 @@ function bot(seed, smart) {
   while (!s.over && s.phase !== 'victory') {
     // play loot card (mandatory) then one hand card
     const tryPlay = (h) => {
-      const id = C.cardAt(s,h), c = C.CARDS[id];
+      const id = C.cardAt(s,h), c = C.CARDS[id]; if (c.demo) return false;
       if (c.kind==='sort') { if (!c.target) return C.play(s,h);
         const t = s.grid.findIndex((b,i)=>C.canPlay(s,h,i) && C.CARDS[b.id] && C.CARDS[b.id].kind==='bat'); if (t>=0) return C.play(s,h,t);
         const t2 = s.grid.findIndex((b,i)=>C.canPlay(s,h,i)); return t2>=0 && C.play(s,h,t2); }

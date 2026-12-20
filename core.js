@@ -110,6 +110,11 @@
     assassinat:{ kind: 'destr', name: 'Contrat d\'assassin', desc: 'Prochain combat : l\'ennemi le plus puissant est éliminé dès le début (un boss perd 25 % de ses PV).' },
     incendie:  { kind: 'destr', name: 'Incendie',           desc: 'Prochain combat : tous les ennemis brûlent pendant 8 s.' },
     sabotage:  { kind: 'destr', name: 'Sabotage',           desc: 'Prochain combat : 20 % des troupes ennemies ne viennent pas (le boss vient toujours).' },
+    // Cartes de démolition : détruisent un de vos bâtiments (pas le château) contre un avantage
+    demolition:{ kind: 'destr', target: 1, demo: 'gold',   name: 'Démolition',        desc: 'Détruit un de vos bâtiments : +5 or par niveau, la case redevient libre.' },
+    baril:     { kind: 'destr', target: 1, demo: 'baril',  name: 'Baril de poudre',   desc: 'Détruit un de vos bâtiments : au prochain combat, une explosion frappe le plus gros groupe ennemi (plus forte selon le niveau détruit).' },
+    heritage:  { kind: 'destr', target: 1, demo: 'heir',   name: 'Héritage',          desc: 'Détruit un bâtiment militaire : un bâtiment militaire voisin reçoit ses enchantements et la moitié de ses niveaux.' },
+    reconversion:{kind: 'destr', target: 1, demo: 'swap',  name: 'Reconversion',      desc: 'Détruit un bâtiment et en construit un autre du même type, au hasard, au même niveau.' },
     // Cartes de rival : seulement dans le butin de la maison indiquée (sig)
     s_fortgob: { kind: 'bat',  sig: 'marais',  name: 'Fort gobelin',        unit: 'gobelin', per: 4, desc: 'Forme 4 gobelins par niveau.' },
     s_venin:   { kind: 'ench', sig: 'marais',  name: 'Venin des marais',    ench: { poison: 4, steal: 0.2 }, desc: 'Une unité du bâtiment : ses coups empoisonnent (4 dégâts/s pendant 3 s) et elle se soigne de 20 % des dégâts.' },
@@ -135,17 +140,17 @@
   };
 
   const RIVALS = [
-    { id: 'marais', de: 'du Clan du Marais', le: 'Le Clan du Marais',  name: 'Clan du Marais',     col: '#8cc152', mix: { gobelin: 6, soldat: 1, mage: 0.6 },   loot: ['terrier', 'hutte', 'brume', 'soif', 'necropole', 't_sacrifice', 'guilde', 'taverne', 'epines', 'incendie'] },
-    { id: 'givre', de: 'des Jarls du Givre', le: 'Les Jarls du Givre',   name: 'Jarls du Givre',     col: '#a6dcff', mix: { geant: 2, soldat: 2, archer: 1 },     loot: ['antre', 'totem', 'blizzard', 'coeur', 'baliste', 't_clone', 'glace', 'atelier', 'sanctuaire', 'seisme'] },
-    { id: 'cendres', de: 'du Cercle des Cendres', le: 'Le Cercle des Cendres', name: 'Cercle des Cendres', col: '#ff7043', mix: { mage: 2, squelette: 3, soldat: 1 },   loot: ['pyro', 'autel', 'braises', 'phenix', 'brasero', 'tambour', 'repaire', 'rage', 't_eveil', 'meteore'] },
-    { id: 'bois', de: 'de la Meute des Bois', le: 'La Meute des Bois',    name: 'Meute des Bois',     col: '#d4a15a', mix: { loup: 4, archer: 2 },                 loot: ['taniere', 'bosquet', 'seve', 'hate', 'voliere', 't_expansion', 'etendard', 'ombre', 'recrues', 'assassinat'] },
-    { id: 'acier', de: "de l'Ordre d'Acier", le: "L'Ordre d'Acier",   name: "Ordre d'Acier",      col: '#cfd3dd', mix: { chevalier: 2, soldat: 2, archer: 2 }, loot: ['ecurie', 'arsenal', 'tresor', 'mithril', 'monastere', 'mine', 'lanciers', 'catapulte', 'banque', 'sabotage'] },
+    { id: 'marais', de: 'du Clan du Marais', le: 'Le Clan du Marais',  name: 'Clan du Marais',     col: '#8cc152', mix: { gobelin: 6, soldat: 1, mage: 0.6 },   loot: ['terrier', 'hutte', 'brume', 'soif', 'necropole', 't_sacrifice', 'guilde', 'taverne', 'epines', 'incendie', 'reconversion'] },
+    { id: 'givre', de: 'des Jarls du Givre', le: 'Les Jarls du Givre',   name: 'Jarls du Givre',     col: '#a6dcff', mix: { geant: 2, soldat: 2, archer: 1 },     loot: ['antre', 'totem', 'blizzard', 'coeur', 'baliste', 't_clone', 'glace', 'atelier', 'sanctuaire', 'seisme', 'heritage'] },
+    { id: 'cendres', de: 'du Cercle des Cendres', le: 'Le Cercle des Cendres', name: 'Cercle des Cendres', col: '#ff7043', mix: { mage: 2, squelette: 3, soldat: 1 },   loot: ['pyro', 'autel', 'braises', 'phenix', 'brasero', 'tambour', 'repaire', 'rage', 't_eveil', 'meteore', 'baril'] },
+    { id: 'bois', de: 'de la Meute des Bois', le: 'La Meute des Bois',    name: 'Meute des Bois',     col: '#d4a15a', mix: { loup: 4, archer: 2 },                 loot: ['taniere', 'bosquet', 'seve', 'hate', 'voliere', 't_expansion', 'etendard', 'ombre', 'recrues', 'assassinat', 'demolition'] },
+    { id: 'acier', de: "de l'Ordre d'Acier", le: "L'Ordre d'Acier",   name: "Ordre d'Acier",      col: '#cfd3dd', mix: { chevalier: 2, soldat: 2, archer: 2 }, loot: ['ecurie', 'arsenal', 'tresor', 'mithril', 'monastere', 'mine', 'lanciers', 'catapulte', 'banque', 'sabotage', 'demolition'] },
   ];
 
   // Horde neutre : attaque deux fois par partie à la place d'une maison en guerre, butin spécial
   const HORDE = { id: 'horde', de: 'de la Horde sauvage', le: 'La Horde sauvage', name: 'Horde sauvage', col: '#c792ea', boost: 1.1,
     mix: { geant: 1, gobelin: 3, loup: 2, squelette: 2, mage: 1 },
-    loot: ['lame', 'egide', 'soif', 'coeur', 'phenix', 'hate', 'mithril', 'epines', 'ombre', 't_clone', 't_sacrifice', 't_expansion', 't_eveil', 'foudre'] };
+    loot: ['lame', 'egide', 'soif', 'coeur', 'phenix', 'hate', 'mithril', 'epines', 'ombre', 't_clone', 't_sacrifice', 't_expansion', 't_eveil', 'foudre', 'reconversion'] };
   // Boss : tous les 10 ans à la place du rival. Victoire = 1 carte légendaire parmi 3.
   const LEGENDS = Object.keys(CARDS).filter(k => CARDS[k].leg);
   const BOSSES = [
@@ -347,6 +352,11 @@
     if (s.phase !== 'plan') return false;
     if (h === 'L' ? !s.loot : s.played) return false;
     const id = cardAt(s, h); const c = CARDS[id]; if (!c) return false;
+    if (c.demo) {
+      const b = s.grid[i]; if (i == null || !b || b.id === 'chateau') return false;
+      if (c.demo === 'heir') return isMil(s, i) && neighbours(i).some(n => n !== i && isMil(s, n) && s.grid[n].lvl < MAX_LVL);
+      return true;
+    }
     if (c.kind === 'sort' || c.kind === 'destr') {
       if (c.target) { const b = s.grid[i]; return !!(b && b.id !== 'chateau' && b.lvl < MAX_LVL); }
       if (c.fx === 'farms') return s.grid.some(b => b && b.id === 'ferme' && b.lvl < MAX_LVL);
@@ -377,7 +387,20 @@
   function play(s, h, i) {
     if (!canPlay(s, h, i)) return false;
     const id = cardAt(s, h); const c = CARDS[id];
-    if (c.kind === 'destr') s.pending.push(id);
+    if (c.demo) {
+      const b = s.grid[i], k = CARDS[b.id].kind;
+      if (c.demo === 'gold') { s.gold += 5 * b.lvl; s.grid[i] = null; }
+      else if (c.demo === 'baril') { s.pending.push('baril' + Math.min(MAX_LVL, b.lvl)); s.grid[i] = null; }
+      else if (c.demo === 'heir') {
+        const n = neighbours(i).filter(n => isMil(s, n) && s.grid[n].lvl < MAX_LVL).sort((a, z) => s.grid[z].lvl - s.grid[a].lvl)[0];
+        const t = s.grid[n]; t.lvl = Math.min(MAX_LVL, t.lvl + Math.floor(b.lvl / 2)); t.enchs = enchList(t).concat(enchList(b)).slice(0, MAX_ENCH); delete t.ench; s.grid[i] = null;
+      } else if (c.demo === 'swap') {
+        const pool = Object.keys(CARDS).filter(x => CARDS[x].kind === k && x !== b.id && !CARDS[x].sig && !CARDS[x].leg);
+        s.grid[i] = pool.length ? { id: pool[Math.floor(rand(s) * pool.length)], lvl: b.lvl, enchs: enchList(b) } : b;
+        if (!s.grid[i].enchs.length || !CARDS[s.grid[i].id].unit) delete s.grid[i].enchs;
+      }
+    }
+    else if (c.kind === 'destr') s.pending.push(id);
     else if (c.kind === 'sort') {
       if (c.fx === 'gold') s.gold += c.v;
       else if (c.fx === 'lvl') s.grid[i].lvl++;
@@ -704,12 +727,17 @@
 
   // Cartes de destruction déclenchées au bon moment du combat
   Battle.prototype.destroy = function () {
-    const ef = this.effects; if (!ef.length) return;
+    const ef = this.effects; if (!ef.length) return; const MAX_LVL = 5;
     const foes = () => this.units.filter(u => u.alive && u.side === 'e');
     const once = (k, t) => { if (!ef.includes(k) || this.fired[k] || this.t < t) return false; this.fired[k] = 1; return true; };
     const strongest = () => foes().sort((a, b) => b.max * b.dmg - a.max * a.dmg)[0];
     if (once('assassinat', 0.5)) { const v = strongest(); if (v) { this.fx.push({ k: 'bolt', x1: v.x, y1: v.y, life: 0.6, col: '#c792ea' }); this.hurt(v, v.boss ? v.max * 0.25 : v.hp + 1e6, null, true); } }
     if (once('seisme', 1)) { foes().forEach(v => { v.slow = 3; this.hurt(v, Math.min(v.max * 0.15, 150 * this.pm), null, true); }); this.fx.push({ k: 'quake', life: 0.8 }); }
+    for (let L = 1; L <= MAX_LVL; L++) if (once('baril' + L, 2)) {
+      const fs = foes(); let best = null, bn = -1;
+      fs.forEach(a => { const n = fs.filter(b => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < 2500).length; if (n > bn) { bn = n; best = a; } });
+      if (best) { const x = best.x, y = best.y; fs.forEach(v => { if ((v.x - x) ** 2 + (v.y - y) ** 2 < 4900) this.hurt(v, 35 * L * this.pm, null, true); }); this.fx.push({ k: 'boom', x1: x, y1: y, life: 0.7 }); }
+    }
     if (once('meteore', 3)) {
       const fs = foes(); let best = null, bn = -1;
       fs.forEach(a => { const n = fs.filter(b => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < 2500).length; if (n > bn) { bn = n; best = a; } });

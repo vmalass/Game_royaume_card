@@ -67,7 +67,7 @@ background:linear-gradient(#3b5d2c,#2f4a24);padding:6px;border-radius:16px;box-s
 .card.sel{transform:translateY(-8px);box-shadow:0 0 0 3px var(--gold),0 10px 20px #0008}
 .card .top{display:flex;align-items:center;gap:6px}
 .card svg{width:30px;height:30px;flex:none}
-.card b{font:700 14px/1.05 Cinzel,serif}
+.card b{font:700 14px/1.05 Cinzel,serif;min-width:0;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 .card small{font-size:12.5px;line-height:1.2;color:#5a3a48}
 .card em{font-style:normal;font-size:11px;font-weight:700;color:var(--k);filter:brightness(.7);text-transform:none}
 .loot{display:flex;gap:8px;align-items:stretch}
@@ -247,6 +247,10 @@ const ICONS = {
   tome_eveil: '<path d="M6 8h12a3 3 0 0 1 2 1 3 3 0 0 1 2-1h12v24H22a3 3 0 0 0-2 1 3 3 0 0 0-2-1H6z" fill="#2e6f8e"/><path d="M20 9v24" stroke="#14384a" stroke-width="1.5"/><path d="M27 14l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z" fill="#4fc3f7"/>',
   ench_epines: '<path d="M20 4l4 10 10-2-6 8 8 6-10 1 1 10-7-7-7 7 1-10-10-1 8-6-6-8 10 2z" fill="#6cbf4f"/><circle cx="20" cy="20" r="5" fill="#2e5b23"/>',
   ench_ombre: '<path d="M20 4C10 10 8 22 12 34c2-6 5-9 8-9s6 3 8 9c4-12 2-24-8-30z" fill="#2e2338"/><circle cx="16" cy="18" r="1.6" fill="#c792ea"/><circle cx="24" cy="18" r="1.6" fill="#c792ea"/>',
+  demolition: '<path d="M6 36V20h14v16z" fill="#8a6a43"/><path d="M8 20l4-6 4 6" fill="#6b4a2b"/><path d="M22 8l12 12-4 4L18 12z" fill="#cfd3dd"/><path d="M24 22L14 32" stroke="#6b4a2b" stroke-width="3"/><circle cx="30" cy="32" r="2" fill="#f2c14e"/><circle cx="34" cy="27" r="1.6" fill="#f2c14e"/>',
+  baril: '<rect x="9" y="12" width="20" height="24" rx="5" fill="#8a5a3a"/><path d="M9 18h20M9 30h20" stroke="#3e434c" stroke-width="2.5"/><path d="M19 12c0-4 2-6 5-8" stroke="#6b4a2b" stroke-width="2" fill="none"/><path d="M24 4l3-2 1 3 3 0-2 2" fill="#ff5722"/><text x="19" y="27" font-size="8" text-anchor="middle" fill="#ffd166" font-weight="700">TNT</text>',
+  heritage: '<path d="M4 36V22h12v14z" fill="#6b4a2b" opacity=".6"/><path d="M5 22l3-5 3 3 3-4" stroke="#3e434c" stroke-width="2" fill="none"/><path d="M24 36V18l6-6 6 6v18z" fill="#d9534f"/><path d="M14 14c4-6 10-6 14-2" stroke="#4fc3f7" stroke-width="2.5" fill="none"/><path d="M26 9l2 3-3 1" stroke="#4fc3f7" stroke-width="2.5" fill="none"/>',
+  reconversion: '<path d="M8 20a12 12 0 0 1 21-8" stroke="#ff5722" stroke-width="3" fill="none"/><path d="M30 6v7h-7" stroke="#ff5722" stroke-width="3" fill="none"/><path d="M32 20a12 12 0 0 1-21 8" stroke="#f2c14e" stroke-width="3" fill="none"/><path d="M10 34v-7h7" stroke="#f2c14e" stroke-width="3" fill="none"/><path d="M15 24v-6l5-4 5 4v6z" fill="#e8dcc8"/>',
   meteore: '<circle cx="14" cy="26" r="10" fill="#ff7043"/><circle cx="14" cy="26" r="5" fill="#ffd166"/><path d="M20 20L36 4M18 16L30 2M24 22L38 10" stroke="#ff7043" stroke-width="3" stroke-linecap="round"/>',
   foudre: '<path d="M22 2L8 22h10l-4 16 18-22H21l5-14z" fill="#ffe066" stroke="#c98a00" stroke-width="1.5"/>',
   seisme: '<path d="M2 26h36v12H2z" fill="#8a6a43"/><path d="M20 26l-3 5 4 2-3 5" stroke="#1a0913" stroke-width="2" fill="none"/><path d="M6 20l4-4 4 4M26 20l4-4 4 4M14 12l6-6 6 6" stroke="#ff5722" stroke-width="2.5" fill="none"/>',
@@ -374,6 +378,7 @@ function render() {
     if (sel == null) hint = s.loot && !s.played ? 'Jouez la carte butin et une carte de votre main.' : s.loot ? 'Jouez maintenant votre carte butin.' : 'Choisissez une carte à jouer.';
     else if ((selCard.kind === 'sort' || selCard.kind === 'destr') && !selCard.target) hint = 'Touchez à nouveau la carte pour lancer le sort.';
     else if (selCard.kind === 'sort') hint = 'Touchez un bâtiment à améliorer.';
+    else if (selCard.demo) hint = 'Touchez un de vos bâtiments à détruire (pas le château).';
     else if (selCard.kind === 'tome') hint = 'Touchez une case occupée pour lire le tome.';
     else if (selCard.kind === 'ench') hint = 'Touchez un bâtiment qui forme des unités : une seule de ses unités sera enchantée. Les enchantements se cumulent sur ce même champion (5 au maximum).';
     else hint = 'Posez-la sur un terrain libre, ou sur un bâtiment identique pour le monter de niveau.';
@@ -540,7 +545,7 @@ $('board').addEventListener('click', e => {
   if (sel != null && C.canPlay(s, sel, i)) {
     const id = C.cardAt(s, sel), was = s.grid[i];
     C.play(s, sel, i); sel = null;
-    toast(C.CARDS[id].kind === 'tome' ? C.CARDS[id].name + ' lu' : C.CARDS[id].kind === 'ench' ? C.CARDS[id].name + ' : champion enchanté (' + C.enchList(s.grid[i]).length + ')' : C.CARDS[id].kind === 'sort' ? 'Bénédiction !' : (was ? C.CARDS[id].name + ' monte au niveau ' + s.grid[i].lvl : C.CARDS[id].name + ' construite'));
+    toast(C.CARDS[id].kind === 'tome' ? C.CARDS[id].name + ' lu' : C.CARDS[id].kind === 'ench' ? C.CARDS[id].name + ' : champion enchanté (' + C.enchList(s.grid[i]).length + ')' : C.CARDS[id].kind === 'sort' ? 'Bénédiction !' : C.CARDS[id].demo ? C.CARDS[id].name + ' : ' + (s.grid[i] ? C.CARDS[s.grid[i].id].name + ' construite à la place' : 'bâtiment détruit') : (was ? C.CARDS[id].name + ' monte au niveau ' + s.grid[i].lvl : C.CARDS[id].name + ' construite'));
     return render();
   }
   if (sel != null && s.unlocked[i]) { toast(s.grid[i] ? 'Seul un bâtiment identique peut être amélioré par cette carte.' : 'Ce sort vise un bâtiment.'); return; }
@@ -701,7 +706,7 @@ function draw() {
 
 // ---------- Démarrage ----------
 // ---------- Écran d'accueil ----------
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 const OPT_CHOICES = { diff: C.DIFFS.map(d => [d.id, d.name]), years: [[15, '15 ans'], [25, '25 ans'], [35, '35 ans']], lives: [[1, '1'], [3, '3'], [5, '5']] };
 let opts = Object.assign({}, C.DEFAULT_OPTS);
 try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-opts')) || {}); } catch (e) {}
