@@ -12,7 +12,7 @@ Jeu de stratégie roguelite pour mobile, inspiré du genre « constructeur de ro
 La partie est sauvegardée sur l'appareil (localStorage). L'écran d'accueil permet de continuer, de régler une nouvelle partie (difficulté, durée, vies) et affiche le numéro de version. Le bouton « Mettre à jour » vide le cache et recharge la dernière version.
 
 ## Règles en bref
-- Grille 5×5, château au centre. Chaque année : 3 cartes tirées au hasard, on en joue une. Après une victoire, la carte butin doit aussi être jouée.
+- Grille 5×5, château au centre. Chaque année : 2 cartes tirées dans votre paquet + 1 carte « découverte » tirée parmi toutes les cartes de base ; on en joue une (une découverte jouée rejoint le paquet). Les cartes exclusives et légendaires se jouent une fois et n'entrent pas dans le paquet. Après une victoire, la carte butin doit aussi être jouée.
 - Une carte posée sur un bâtiment identique le fait monter de niveau. Les bâtiments de soutien renforcent les 4 cases voisines (en croix).
 - Chaque unité a une compétence, souvent activée par un **lien** avec une carte voisine (ex. Caserne + Archerie).
 - Les tomes se lisent sur une case occupée : défricher, copier un bâtiment, ou le sacrifier pour renforcer ses voisins.

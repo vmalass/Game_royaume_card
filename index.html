@@ -367,7 +367,7 @@ function render() {
   if (s.played) $('hand').innerHTML = `<div class="played">${s.loot ? 'Carte de la main jouée. Il reste votre carte butin à jouer.' : 'Cartes jouées pour cette année.<br>Dépensez votre or (touchez un bâtiment ou un terrain) puis lancez le combat.'}</div>`;
   else $('hand').innerHTML = s.hand.map((id, h) => {
     const c = C.CARDS[id];
-    return `<button class="card ${sel === h ? 'sel' : ''} ${c.leg ? 'leg' : ''}" data-h="${h}" style="${kstyle(c)}"><span class="top">${icon(id)}<b>${esc(c.name)}</b></span><em>${esc(kname(c))}${skillLine(id) ? ' · ' + esc(skillLine(id)) : ''}</em><small>${esc(c.desc)}</small></button>`;
+    return `<button class="card ${sel === h ? 'sel' : ''} ${c.leg ? 'leg' : ''}" data-h="${h}" style="${kstyle(c)}"><span class="top">${icon(id)}<b>${esc(c.name)}</b></span><em>${h === s.disc ? '<span style="color:#2e7d32">Découverte</span> · ' : ''}${esc(kname(c))}${skillLine(id) ? ' · ' + esc(skillLine(id)) : ''}</em><small>${esc(c.desc)}</small></button>`;
   }).join('');
   $('bReroll').textContent = 'Relancer ' + C.rerollCost(s);
   $('bReroll').disabled = s.played || s.gold < C.rerollCost(s);
@@ -512,7 +512,7 @@ function finishAndGo(v) { C.finishEvent(s, v || null); afterLoot(); }
 function intro() {
   openSheet(`<h2>Couronnes de Braise</h2><p>Cinq maisons rivales convoitent votre trône. Tenez ${C.yearsOf(s)} ans (${esc(C.diffOf(s).name)}, ${s.opts.lives} vie${s.opts.lives > 1 ? 's' : ''}).</p>
   <ul class="rules">
-    <li>Chaque année, jouez <b>une carte</b> parmi 3 tirées au hasard. Après une victoire, vous devez aussi jouer la <b>carte butin</b>.</li>
+    <li>Chaque année, jouez <b>une carte</b> parmi 3 : 2 tirées dans votre paquet et 1 « découverte » tirée parmi toutes les cartes de base. Après une victoire, vous devez aussi jouer la <b>carte butin</b>.</li>
     <li>Une carte posée sur un bâtiment identique le fait <b>monter de niveau</b>.</li>
     <li>Les bâtiments de soutien renforcent les <b>4 cases voisines</b> (en croix : haut, bas, gauche, droite). La position compte : les rangées du haut partent en première ligne.</li>
     <li>L'or sert à défricher, améliorer et relancer votre main.</li>
@@ -522,7 +522,7 @@ function intro() {
     <li>Les <b>enchantements</b> se posent sur un bâtiment militaire : une seule de ses unités devient un champion (halo bleu en combat). On peut cumuler jusqu'à 5 enchantements sur ce même champion, même identiques.</li>
     <li>Vous êtes en guerre contre 3 maisons. Des événements rythment le règne : conseil royal (décret permanent) aux ans 4, 14 et 21, prophète (an 6), nouvelle guerre (an 8), marchands (ans 10 et 25), terrains offerts (ans 12 et 19), offre de paix (an 23). Une horde neutre attaque deux fois.</li>
     <li>Cartes de destruction (rouges) : elles frappent l'armée ennemie pendant le prochain combat et leur force suit l'année.</li>
-    <li>Chaque armée rivale a 2 cartes exclusives : quand vous la battez, l'une d'elles fait partie des 3 cartes proposées.</li>
+    <li>Chaque armée rivale a 2 cartes exclusives : elles peuvent faire partie des 3 cartes proposées quand vous la battez. Les cartes exclusives et légendaires se jouent une fois (l'année suivante) et n'entrent pas dans votre paquet.</li>
     <li>Tous les 10 ans (an 10, 20, 30…), un boss attaque à la place du rival. Le battre donne 10 or de plus et 1 carte légendaire multicolore au choix parmi 3.</li>
   </ul><button class="btn go" data-a="close">Prendre la couronne</button>`, true);
 }
@@ -569,7 +569,7 @@ $('bReroll').addEventListener('click', () => { sel = null; C.reroll(s); render()
 $('bDeck').addEventListener('click', () => {
   if (s.phase !== 'plan') return;
   const counts = {}; s.deck.forEach(id => counts[id] = (counts[id] || 0) + 1);
-  openSheet(`<h2>Votre paquet (${s.deck.length} cartes)</h2><p>Chaque année, 3 cartes sont tirées au hasard dans ce paquet. Une carte pillée doit être jouée l'année suivante, en plus d'une carte de la main.</p>` +
+  openSheet(`<h2>Votre paquet (${s.deck.length} cartes)</h2><p>Chaque année, 2 cartes sont tirées au hasard dans ce paquet, plus 1 carte « découverte » tirée parmi toutes les cartes de base (si vous la jouez, elle rejoint le paquet). Une carte pillée doit être jouée l'année suivante, en plus d'une carte de la main. Les cartes exclusives et légendaires ne vont pas dans le paquet.</p>` +
     choiceList(Object.entries(counts).map(([id, n]) => ({ a: 'close', v: id, ico: icon(id), name: C.CARDS[id].name + (n > 1 ? ' ×' + n : ''), desc: kname(C.CARDS[id]) + ' : ' + C.CARDS[id].desc + unitLine(id), ks: kstyle(C.CARDS[id]), leg: C.CARDS[id].leg }))) +
     '<div class="row"><button class="btn" data-a="close">Fermer</button><button class="btn" data-a="units">Stats des unités</button></div>');
 });
@@ -706,7 +706,7 @@ function draw() {
 
 // ---------- Démarrage ----------
 // ---------- Écran d'accueil ----------
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 const OPT_CHOICES = { diff: C.DIFFS.map(d => [d.id, d.name]), years: [[15, '15 ans'], [25, '25 ans'], [35, '35 ans']], lives: [[1, '1'], [3, '3'], [5, '5']] };
 let opts = Object.assign({}, C.DEFAULT_OPTS);
 try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-opts')) || {}); } catch (e) {}

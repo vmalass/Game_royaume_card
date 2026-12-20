@@ -1,0 +1,13 @@
+const C=require(process.env.CORE||'/home/user/game_royaume_card/core.js');
+const seen={}, sigleg={n:0,hands:0}; let games=0, gameSeen=null;
+const ny=C.nextYear; C.nextYear=function(s){ ny(s); if(s.hand){ sigleg.hands++; if(s.hand.some(id=>C.CARDS[id].sig||C.CARDS[id].leg)) sigleg.n++; s.hand.forEach(id=>gameSeen.add(id)); } };
+const ng=C.newGame; C.newGame=function(a,b){ if(gameSeen) gameSeen.forEach(id=>seen[id]=(seen[id]||0)+1); gameSeen=new Set(); games++; const s=ng(a,b); s.hand.forEach(id=>gameSeen.add(id)); return s; };
+process.on('exit',()=>{ gameSeen.forEach(id=>seen[id]=(seen[id]||0)+1);
+  const base=Object.keys(C.CARDS).filter(k=>!C.CARDS[k].sig&&!C.CARDS[k].leg);
+  const never=base.filter(k=>!seen[k]); const rare=base.filter(k=>seen[k]&&seen[k]/games<0.1);
+  console.log('games',games,'| base cards',base.length,'| never seen in hand:',never.length, never.join(','));
+  console.log('seen in <10% of games:',rare.length, rare.map(k=>k+':'+Math.round(100*seen[k]/games)+'%').join(','));
+  console.log('hands containing sig/leg card:',sigleg.n+'/'+sigleg.hands);
+  console.log('median base cards seen per game:', 'n/a');
+});
+global.__C=C; require('./bot3.js');

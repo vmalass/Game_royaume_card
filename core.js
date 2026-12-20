@@ -282,6 +282,7 @@
     if (!s.opts) s.opts = Object.assign({}, DEFAULT_OPTS);
     if (!s.queue) s.queue = [];
     if (s.freePlots == null) s.freePlots = 0;
+    s.deck = s.deck.filter(id => CARDS[id] && !CARDS[id].sig && !CARDS[id].leg);
     if (s.phase === 'decree') { s.phase = 'event'; s.queue = ['council']; }
     s.grid.forEach(b => { if (b && b.ench) { b.enchs = [b.ench]; delete b.ench; } });
     if (s.attacker !== 'horde' && !rivalById(s.attacker)) s.attacker = s.war[0];
@@ -309,10 +310,15 @@
     return g;
   }
 
+  // Cartes de base (ni exclusives à une armée, ni légendaires) : elles peuvent sortir en « découverte »
+  const BASE = Object.keys(CARDS).filter(k => !CARDS[k].sig && !CARDS[k].leg);
   function drawHand(s) {
-    // Toujours 3 cartes aléatoires différentes (par position dans le paquet)
-    const idx = pickN(s, s.deck.map((_, i) => i), 3);
-    s.hand = idx.map(i => s.deck[i]);
+    // 2 cartes de votre paquet + 1 carte découverte, tirée parmi toutes les cartes de base
+    const deck = s.deck.filter(id => CARDS[id] && !CARDS[id].sig && !CARDS[id].leg);
+    s.hand = pickN(s, deck.map((_, i) => i), 2).map(i => deck[i]);
+    const pool = BASE.filter(id => !s.hand.includes(id));
+    s.hand.push(pool[Math.floor(rand(s) * pool.length)]);
+    s.disc = 2;
   }
 
   function startYear(s, first) {
@@ -420,7 +426,7 @@
       if (s.grid[i]) s.grid[i].lvl++; else s.grid[i] = { id, lvl: 1 };
     }
     if (h === 'L') s.loot = null;
-    else { s.played = true; s.hand = []; }
+    else { if (h === s.disc && !s.deck.includes(id)) s.deck.push(id); s.played = true; s.hand = []; }
     return true;
   }
 
@@ -793,7 +799,7 @@
     return { loot };
   }
 
-  function takeLoot(s, id) { if (id) { s.deck.push(id); s.fresh = id; } s.phase = 'next'; }
+  function takeLoot(s, id) { if (id) { if (!CARDS[id].sig && !CARDS[id].leg) s.deck.push(id); s.fresh = id; } s.phase = 'next'; }
 
   // ---- Événements ----
   function nextEvent(s) { return (s.queue || [])[0] || null; }
@@ -843,7 +849,7 @@
     startYear(s, false);
   }
 
-  const api = { BOSSES, BOSS, LEGENDS, bossFor, K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, DIFFS, DEFAULT_OPTS, diffOf, yearsOf, enemyArmyFor, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
+  const api = { BASE, BOSSES, BOSS, LEGENDS, bossFor, K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, DIFFS, DEFAULT_OPTS, diffOf, yearsOf, enemyArmyFor, rivalById, migrate, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
     newGame, income, canPlay, playable, play, discardLoot, ready, cardAt, pass, reroll, rerollCost, unlock, canUnlock, plotCost, upgrade, upgradeCost,
     buffsAt, ecoGold, enchList, MAX_ENCH, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
     needsDecree, addDecree, nextYear, continueEndless: s => { s.year++; startYear(s, false); }, neighbours, rng };
