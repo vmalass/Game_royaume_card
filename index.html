@@ -559,7 +559,7 @@ function load(data) {
   if (fresh) intro(); else showPhase();
 }
 // PWA : service worker pour le jeu hors ligne (ignoré si non disponible)
-try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 window.claude?.hot?.snapshot?.(() => ({ s }));
 window.claude?.hot?.ready ? window.claude.hot.ready(load) : load(window.claude?.hot?.data ?? {});
 }
