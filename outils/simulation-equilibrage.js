@@ -1,6 +1,7 @@
+// Simulation d'équilibrage. Usage : [DIFF=facile|normal|difficile|legende] [YEARS=25] [N=100] [SEED=1000] node simulation-equilibrage.js ./core.js [a b c m]
 const C = global.__C || require(process.argv[2]);
 function bot(seed, smart) {
-  const s = C.newGame(seed, process.env.YEARS ? {years:+process.env.YEARS} : undefined);
+  const s = C.newGame(seed, Object.assign({}, process.env.YEARS ? {years:+process.env.YEARS} : {}, process.env.DIFF ? {diff:process.env.DIFF} : {}));
   while (!s.over && s.phase !== 'victory') {
     // play loot card (mandatory) then one hand card
     const tryPlay = (h) => {
