@@ -19,6 +19,12 @@
     moine:     { name: 'Moine',     hp: 30,  dmg: 0,   rng: 60,  spd: 32, cd: 1.2, r: 5,  cost: 1.5, heal: 6, crit: 0 },
     baliste:   { name: 'Baliste',   hp: 180, dmg: 28,  rng: 190, spd: 0,  cd: 2.5, r: 10, cost: 5, proj: 1, fixed: 1, crit: 0.1 },
     brasero:   { name: 'Brasero',   hp: 200, dmg: 4,   rng: 70,  spd: 0,  cd: 1.0, r: 10, cost: 4, proj: 1, fixed: 1, splash: 30, crit: 0 },
+    lancier:   { name: 'Lancier',   hp: 40,  dmg: 6,   rng: 22,  spd: 34, cd: 0.9, r: 6,  cost: 1.3, crit: 0.05, antiBig: 1 },
+    assassin:  { name: 'Assassin',  hp: 22,  dmg: 9,   rng: 12,  spd: 70, cd: 0.8, r: 5,  cost: 1.6, crit: 0.4, stalker: 1 },
+    golem:     { name: 'Golem',     hp: 260, dmg: 12,  rng: 16,  spd: 18, cd: 1.6, r: 11, cost: 5, crit: 0, armor: 0.3 },
+    dragonnet: { name: 'Dragonnet', hp: 60,  dmg: 8,   rng: 60,  spd: 55, cd: 1.4, r: 7,  cost: 3.5, proj: 1, splash: 20, crit: 0.05 },
+    givrier:   { name: 'Tour de glace', hp: 190, dmg: 5, rng: 120, spd: 0, cd: 1.1, r: 10, cost: 4, proj: 1, fixed: 1, crit: 0, chill: 1.5 },
+    catapulte: { name: 'Catapulte', hp: 170, dmg: 20,  rng: 230, spd: 0,  cd: 3.5, r: 10, cost: 5, proj: 1, fixed: 1, splash: 40, crit: 0 },
     chevalier: { name: 'Chevalier', hp: 70,  dmg: 10,  rng: 14,  spd: 44, cd: 1.0, r: 8,  cost: 2.4, crit: 0.1 },
   };
 
@@ -65,6 +71,22 @@
     t_expansion:{ kind: 'tome', name: 'Tome d\'expansion', tome: 'expand',              desc: 'Sur une case occupée : défriche gratuitement jusqu\'à 2 terrains voisins.' },
     t_clone:   { kind: 'tome', name: 'Tome du reflet',     tome: 'clone',               desc: 'Sur un bâtiment : en pose une copie niveau 1 sur une case libre voisine.' },
     t_sacrifice:{ kind: 'tome', name: 'Tome du sacrifice', tome: 'sacrifice',           desc: 'Détruit un bâtiment : +6 or par niveau et +1 niveau à chaque bâtiment voisin.' },
+    // Série 3
+    lanciers:  { kind: 'bat',  name: 'Camp de lanciers',   unit: 'lancier',   per: 2,   desc: 'Forme 2 lanciers par niveau. Dégâts x2 contre géants, golems, chevaliers et loups.' },
+    guilde:    { kind: 'bat',  name: 'Guilde des ombres',  unit: 'assassin',  per: 1,   desc: 'Forme 1 assassin par niveau. Vise d\'abord les tireurs ennemis.' },
+    atelier:   { kind: 'bat',  name: 'Atelier de golems',  unit: 'golem',     per: 0.5, desc: 'Forme des golems de pierre (0,5 par niveau, arrondi au-dessus).' },
+    repaire:   { kind: 'bat',  name: 'Repaire du dragon',  unit: 'dragonnet', per: 0.6, desc: 'Forme des dragonnets qui crachent du feu en zone (0,6 par niveau).' },
+    glace:     { kind: 'tour', name: 'Tour de glace',      unit: 'givrier',             desc: 'Tour fixe : ses tirs ralentissent les ennemis. +50 % de force par niveau.' },
+    catapulte: { kind: 'tour', name: 'Catapulte',          unit: 'catapulte',           desc: 'Tour fixe : très longue portée, gros dégâts de zone, tir lent. +50 % par niveau.' },
+    etendard:  { kind: 'aura', name: 'Étendard',           spd: 0.15, dmg: 0.05,        desc: 'Bâtiments voisins : +15 % vitesse et +5 % dégâts par niveau.' },
+    sanctuaire:{ kind: 'aura', name: 'Sanctuaire runique', champ: 0.3,                  desc: 'Bâtiments voisins : leur champion enchanté gagne +30 % PV et attaque par niveau.' },
+    banque:    { kind: 'eco',  name: 'Banque',             gold: 1, interest: 0.1,      desc: '+1 or par an et par niveau, plus 10 % de votre or (max 5 par niveau).' },
+    taverne:   { kind: 'eco',  name: 'Taverne',            gold: 1, merc: 1,            desc: '+1 or par an et par niveau. Les bâtiments militaires voisins forment 1 unité de plus.' },
+    recrues:   { kind: 'sort', name: 'Levée en masse',     fx: 'battle', b: 'recrues',  desc: 'Prochain combat : 6 soldats rejoignent le château.' },
+    rage:      { kind: 'sort', name: 'Cri de guerre',      fx: 'battle', b: 'rage',     desc: 'Prochain combat : vos unités +40 % attaque pendant 15 s.' },
+    t_eveil:   { kind: 'tome', name: 'Tome de l\'éveil',   tome: 'eveil',               desc: 'Sur un bâtiment militaire : son champion reçoit un enchantement au hasard.' },
+    epines:    { kind: 'ench', name: 'Épines',             ench: { hp: 1.3, thorns: 0.4 }, desc: 'Une unité du bâtiment : PV x1,3 et renvoie 40 % des dégâts subis au corps à corps.' },
+    ombre:     { kind: 'ench', name: 'Voile d\'ombre',     ench: { dodge: 0.3, spd: 1.2 }, desc: 'Une unité du bâtiment : esquive 30 % des coups, vitesse x1,2.' },
     // Enchantements : posés sur un bâtiment qui forme des unités, ils transforment UNE de ses unités en champion
     lame:      { kind: 'ench', name: 'Lame runique',       ench: { dmg: 2, crit: 0.25 },     desc: 'Une unité du bâtiment : attaque x2 et +25 % de critique.' },
     egide:     { kind: 'ench', name: 'Égide sacrée',       ench: { hp: 3 },                  desc: 'Une unité du bâtiment : PV x3.' },
@@ -76,17 +98,17 @@
   };
 
   const RIVALS = [
-    { id: 'marais', de: 'du Clan du Marais', le: 'Le Clan du Marais',  name: 'Clan du Marais',     col: '#8cc152', mix: { gobelin: 6, soldat: 1, mage: 0.6 },   loot: ['terrier', 'hutte', 'brume', 'soif', 'necropole', 't_sacrifice'] },
-    { id: 'givre', de: 'des Jarls du Givre', le: 'Les Jarls du Givre',   name: 'Jarls du Givre',     col: '#a6dcff', mix: { geant: 2, soldat: 2, archer: 1 },     loot: ['antre', 'totem', 'blizzard', 'coeur', 'baliste', 't_clone'] },
-    { id: 'cendres', de: 'du Cercle des Cendres', le: 'Le Cercle des Cendres', name: 'Cercle des Cendres', col: '#ff7043', mix: { mage: 2, squelette: 3, soldat: 1 },   loot: ['pyro', 'autel', 'braises', 'phenix', 'brasero', 'tambour'] },
-    { id: 'bois', de: 'de la Meute des Bois', le: 'La Meute des Bois',    name: 'Meute des Bois',     col: '#d4a15a', mix: { loup: 4, archer: 2 },                 loot: ['taniere', 'bosquet', 'seve', 'hate', 'voliere', 't_expansion'] },
-    { id: 'acier', de: "de l'Ordre d'Acier", le: "L'Ordre d'Acier",   name: "Ordre d'Acier",      col: '#cfd3dd', mix: { chevalier: 2, soldat: 2, archer: 2 }, loot: ['ecurie', 'arsenal', 'tresor', 'mithril', 'monastere', 'mine'] },
+    { id: 'marais', de: 'du Clan du Marais', le: 'Le Clan du Marais',  name: 'Clan du Marais',     col: '#8cc152', mix: { gobelin: 6, soldat: 1, mage: 0.6 },   loot: ['terrier', 'hutte', 'brume', 'soif', 'necropole', 't_sacrifice', 'guilde', 'taverne', 'epines'] },
+    { id: 'givre', de: 'des Jarls du Givre', le: 'Les Jarls du Givre',   name: 'Jarls du Givre',     col: '#a6dcff', mix: { geant: 2, soldat: 2, archer: 1 },     loot: ['antre', 'totem', 'blizzard', 'coeur', 'baliste', 't_clone', 'glace', 'atelier', 'sanctuaire'] },
+    { id: 'cendres', de: 'du Cercle des Cendres', le: 'Le Cercle des Cendres', name: 'Cercle des Cendres', col: '#ff7043', mix: { mage: 2, squelette: 3, soldat: 1 },   loot: ['pyro', 'autel', 'braises', 'phenix', 'brasero', 'tambour', 'repaire', 'rage', 't_eveil'] },
+    { id: 'bois', de: 'de la Meute des Bois', le: 'La Meute des Bois',    name: 'Meute des Bois',     col: '#d4a15a', mix: { loup: 4, archer: 2 },                 loot: ['taniere', 'bosquet', 'seve', 'hate', 'voliere', 't_expansion', 'etendard', 'ombre', 'recrues'] },
+    { id: 'acier', de: "de l'Ordre d'Acier", le: "L'Ordre d'Acier",   name: "Ordre d'Acier",      col: '#cfd3dd', mix: { chevalier: 2, soldat: 2, archer: 2 }, loot: ['ecurie', 'arsenal', 'tresor', 'mithril', 'monastere', 'mine', 'lanciers', 'catapulte', 'banque'] },
   ];
 
   // Horde neutre : attaque deux fois par partie à la place d'une maison en guerre, butin spécial
   const HORDE = { id: 'horde', de: 'de la Horde sauvage', le: 'La Horde sauvage', name: 'Horde sauvage', col: '#c792ea', boost: 1.1,
     mix: { geant: 1, gobelin: 3, loup: 2, squelette: 2, mage: 1 },
-    loot: ['lame', 'egide', 'soif', 'coeur', 'phenix', 'hate', 'mithril', 't_clone', 't_sacrifice', 't_expansion'] };
+    loot: ['lame', 'egide', 'soif', 'coeur', 'phenix', 'hate', 'mithril', 'epines', 'ombre', 't_clone', 't_sacrifice', 't_expansion', 't_eveil'] };
   function rivalById(id) { return id === 'horde' ? HORDE : RIVALS.find(r => r.id === id); }
 
   // Bénédictions annoncées par le prophète (an 6) et accordées à l'an 16
@@ -131,6 +153,12 @@
     moine:     { name: 'Soins',            need: 'chapelle', desc: 'Soigne 6 PV à l\'allié le plus blessé à portée. Soins x2 avec une Chapelle voisine.' },
     baliste:   { name: 'Carreaux lourds',  need: 'forge',    desc: '+50 % attaque avec une Forge voisine.' },
     brasero:   { name: 'Braises',          need: 'mine',     desc: 'Ses flammes brûlent (3 dégâts/s, 3 s). Portée +30 % avec une Mine voisine (charbon).' },
+    lancier:   { name: 'Piques',           need: 'caserne',  desc: 'Dégâts x2 contre les grandes unités. +1 lancier avec une Caserne voisine.' },
+    assassin:  { name: 'Ombre',            need: 'marche',   desc: 'Vise d\'abord les tireurs. +20 % de critique avec un Marché voisin (informateurs).' },
+    golem:     { name: 'Pierre vivante',   need: 'mine',     desc: 'Subit 30 % de dégâts en moins. +1 golem avec une Mine voisine.' },
+    dragonnet: { name: 'Souffle',          need: 'brasero',  desc: 'Ses flammes brûlent (2 dégâts/s). Brûlure x2 avec un Brasero voisin.' },
+    givrier:   { name: 'Gel',              need: 'totem',    desc: 'Ralentit de 50 % pendant 1,5 s. Portée +30 % avec un Totem de givre voisin.' },
+    catapulte: { name: 'Fracas',           need: 'arsenal',  desc: 'Zone de 40. Zone +50 % avec un Arsenal voisin.' },
     squelette: { name: 'Relève',           need: null,       desc: '30 % de chance de se relever une fois.' },
   };
 
@@ -223,6 +251,7 @@
       const c = CARDS[b.id];
       g += Math.round(c.gold * b.lvl * (b.id === 'ferme' ? fert : 1));
       if (c.perAdj) g += c.perAdj * b.lvl * neighbours(i).filter(n => s.grid[n]).length;
+      if (c.interest) g += Math.min(5 * b.lvl, Math.floor((s.gold || 0) * c.interest));
     });
     g += 3 * s.decrees.filter(d => d === 'tresor').length;
     return g;
@@ -284,6 +313,7 @@
       if (c.tome === 'expand') return neighbours(i).some(n => !s.unlocked[n]);
       if (b.id === 'chateau') return false;
       if (c.tome === 'clone') return neighbours(i).some(n => s.unlocked[n] && !s.grid[n]);
+      if (c.tome === 'eveil') return unitCount(s, i) > 0 && enchList(b).length < MAX_ENCH;
       return true;
     }
     if (!b) return true;
@@ -312,6 +342,7 @@
       const nb = neighbours(i);
       if (c.tome === 'expand') nb.filter(n => !s.unlocked[n]).slice(0, 2).forEach(n => { s.unlocked[n] = true; });
       else if (c.tome === 'clone') { const n = nb.find(n => s.unlocked[n] && !s.grid[n]); s.grid[n] = { id: s.grid[i].id, lvl: 1 }; }
+      else if (c.tome === 'eveil') { const pool = Object.keys(CARDS).filter(k => CARDS[k].kind === 'ench'); const b = s.grid[i]; b.enchs = enchList(b).concat(pool[Math.floor(rand(s) * pool.length)]); delete b.ench; }
       else if (c.tome === 'sacrifice') { s.gold += 6 * s.grid[i].lvl; s.grid[i] = null; nb.forEach(n => { const x = s.grid[n]; if (x && x.id !== 'chateau' && x.lvl < MAX_LVL) x.lvl++; }); }
     } else {
       if (s.grid[i]) s.grid[i].lvl++; else s.grid[i] = { id, lvl: 1 };
@@ -335,12 +366,12 @@
 
   // Bonus reçus par une case de la part des auras voisines
   function buffsAt(s, i) {
-    const out = { hp: 0, dmg: 0, regen: 0, rate: 0, necro: 0 };
+    const out = { hp: 0, dmg: 0, regen: 0, rate: 0, necro: 0, spd: 0, champ: 0 };
     neighbours(i).forEach(n => {
       const b = s.grid[n]; if (!b) return; const c = CARDS[b.id]; if (!c || c.kind !== 'aura') return;
       const m = b.id === 'forge' && adjHas(s, n, 'mine') ? 1.5 : 1;
       out.hp += (c.hp || 0) * b.lvl; out.dmg += (c.dmg || 0) * b.lvl * m; out.regen += (c.regen || 0) * b.lvl;
-      out.rate += (c.rate || 0) * b.lvl; out.necro += (c.necro || 0) * b.lvl;
+      out.rate += (c.rate || 0) * b.lvl; out.necro += (c.necro || 0) * b.lvl; out.spd += (c.spd || 0) * b.lvl; out.champ += (c.champ || 0) * b.lvl;
     });
     out.necro = Math.min(0.9, out.necro);
     return out;
@@ -381,6 +412,8 @@
     let n = Math.ceil(c.per * b.lvl) + s.decrees.filter(d => d === 'recrue').length;
     if ((c.unit === 'chevalier' && adjHas(s, i, 'ferme')) || (c.unit === 'loup' && adjHas(s, i, 'bosquet'))) n++;
     if (c.unit === 'faucon') n += adjCount(s, i, x => s.grid[x] && s.grid[x].id === 'tour');
+    if ((c.unit === 'lancier' && adjHas(s, i, 'caserne')) || (c.unit === 'golem' && adjHas(s, i, 'mine'))) n++;
+    neighbours(i).forEach(x => { const t = s.grid[x]; if (t && t.id === 'taverne') n += t.lvl; });
     return n;
   }
 
@@ -408,9 +441,13 @@
         else if (type === 'mage') burn = 2;
         else if (type === 'baliste') dmgM *= 1.5;
         else if (type === 'brasero') rngM *= 1.3;
+        else if (type === 'dragonnet') burn = 2;
+        else if (type === 'givrier') rngM *= 1.3;
       }
+      const critB = type === 'assassin' && si && si.link ? 0.2 : 0;
+      const splashM = type === 'catapulte' && si && si.link ? 1.5 : 1;
       const healM = type === 'moine' && si && si.link ? 2 : 1;
-      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: enchList(b), burn, rateM: 1 / (1 + bf.rate), necro: bf.necro, healM });
+      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: enchList(b), burn, rateM: 1 / (1 + bf.rate), necro: bf.necro, healM, spdM: 1 + bf.spd, champM: 1 + bf.champ, critB, splashM });
     });
     // Gardien : chaque Antre du géant protège les bâtiments militaires voisins
     s.grid.forEach((b, i) => {
@@ -420,7 +457,7 @@
     return groups;
   }
 
-  const K = { a: 2.3, b: 1.72, c: 0.115, m: 0.0375 };
+  const K = { a: 2.3, b: 1.62, c: 0.115, m: 0.0375 };
   function enemyBudget(y) { return K.a + K.b * y + K.c * y * y; }
   function enemyMult(y) { return 1 + K.m * (y - 1); }
 
@@ -442,11 +479,11 @@
   function unitStats(type, g) {
     const u = UNITS[type]; g = g || {};
     const hpM = g.hpM || 1, dmgM = g.dmgM || 1, rngM = g.rngM || 1;
-    const o = { max: u.hp * hpM, hp: u.hp * hpM, dmg: u.dmg * dmgM, crit: u.crit || 0, spd: u.spd, cd0: u.cd };
-    if (g.champ && g.ench && g.ench.length) applyEnch(o, g.ench);
+    const o = { max: u.hp * hpM, hp: u.hp * hpM, dmg: u.dmg * dmgM, crit: (u.crit || 0) + (g.critB || 0), spd: u.spd * (g.spdM || 1), cd0: u.cd * (g.rateM || 1), armor: u.armor || 0, chill: u.chill || 0 };
+    if (g.champ && g.ench && g.ench.length) { applyEnch(o, g.ench); if (g.champM > 1) { o.max *= g.champM; o.dmg *= g.champM; } }
     return { name: u.name, hp: Math.round(o.max), dmg: Math.round(o.dmg * 10) / 10, cd: Math.round(o.cd0 * 100) / 100, dps: Math.round(o.dmg * (1 + o.crit) / o.cd0 * 10) / 10,
-      crit: Math.round(o.crit * 100), rng: Math.round(u.rng * rngM), spd: Math.round(o.spd), splash: u.splash || 0, cost: u.cost, regen: g.regen || 0, fixed: !!u.fixed,
-      heal: Math.round((u.heal || 0) * (g.healM || 1) * hpM * 10) / 10, steal: o.steal || 0, chill: o.chill || 0, armor: o.armor || 0, rebirth: o.rebirth || 0 };
+      crit: Math.round(o.crit * 100), rng: Math.round(u.rng * rngM), spd: Math.round(o.spd), splash: u.splash ? Math.round(u.splash * (g.splashM || 1)) : 0, cost: u.cost, regen: g.regen || 0, fixed: !!u.fixed,
+      heal: Math.round((u.heal || 0) * (g.healM || 1) * hpM * 10) / 10, steal: o.steal || 0, chill: o.chill || 0, armor: o.armor || 0, rebirth: o.rebirth || 0, thorns: o.thorns || 0, dodge: o.dodge || 0 };
   }
 
   function armyPower(groups) {
@@ -459,25 +496,26 @@
   function applyEnch(o, ids) {
     ids = [].concat(ids || []).filter(id => CARDS[id] && CARDS[id].ench);
     if (!ids.length) return o;
-    let hp = 1, dmg = 1, spd = 1, speed = 1, crit = 0, steal = 0, chill = 0, keep = 1, rebirth = 0;
+    let hp = 1, dmg = 1, spd = 1, speed = 1, crit = 0, steal = 0, chill = 0, keep = 1 - (o.armor || 0), rebirth = 0, thorns = 0, dodge = 0;
     ids.forEach(id => {
       const e = CARDS[id].ench;
       if (e.hp) hp += e.hp - 1;
       if (e.dmg) dmg += e.dmg - 1;
       if (e.spd) spd += e.spd - 1;
       if (e.rate) speed += 1 / e.rate - 1;
-      crit += e.crit || 0; steal += e.steal || 0; chill = Math.max(chill, e.chill || 0) + (chill && e.chill ? 1 : 0);
+      crit += e.crit || 0; steal += e.steal || 0; thorns += e.thorns || 0; dodge = 1 - (1 - dodge) * (1 - (e.dodge || 0)); chill = Math.max(chill, e.chill || 0) + (chill && e.chill ? 1 : 0);
       if (e.armor) keep *= 1 - e.armor;
       rebirth += e.rebirth || 0;
     });
     o.ench = ids.slice(); o.max *= hp; o.hp = o.max; o.dmg *= dmg; o.spd *= spd; o.cd0 /= speed;
-    o.crit = Math.min(1, (o.crit || 0) + crit); o.steal = Math.min(1.5, steal); o.chill = chill; o.armor = 1 - keep; o.rebirth = rebirth;
+    o.crit = Math.min(1, (o.crit || 0) + crit); o.steal = Math.min(1.5, steal); o.chill = Math.max(o.chill || 0, chill); o.armor = 1 - keep; o.rebirth = rebirth; o.thorns = thorns; o.dodge = Math.min(0.75, dodge);
     if (o.r) o.r *= 1.2 + 0.05 * Math.min(4, ids.length - 1);
     return o;
   }
   function enchList(b) { return b ? (b.enchs || (b.ench ? [b.ench] : [])) : []; }
   const MAX_ENCH = 5;
 
+  const BIG = new Set(['geant', 'golem', 'chevalier', 'loup']);
   // ---------------- Combat ----------------
   function Battle(pGroups, eGroups, opts) {
     opts = opts || {};
@@ -488,11 +526,11 @@
     function add(side, g, x, y, champ) {
       const u = UNITS[g.type];
       const hp = u.hp * g.hpM;
-      const o = { side, type: g.type, x, y, hp, max: hp, dmg: u.dmg * g.dmgM, rng: u.rng * g.rngM, spd: u.spd, cd0: u.cd * (g.rateM || 1), cd: R() * u.cd, r: u.r, crit: u.crit || 0,
-        proj: u.proj, splash: u.splash, fixed: u.fixed, regen: g.regen || 0, tgt: null, rt: 0, alive: true, hit: 0, face: side === 'p' ? -1 : 1, slow: 0,
-        charge: g.type === 'chevalier', burnDps: g.type === 'mage' ? 2 * (g.burn || 1) : g.type === 'brasero' ? 3 : 0,
+      const o = { side, type: g.type, x, y, hp, max: hp, dmg: u.dmg * g.dmgM, rng: u.rng * g.rngM, spd: u.spd * (g.spdM || 1), cd0: u.cd * (g.rateM || 1), cd: R() * u.cd, r: u.r, crit: (u.crit || 0) + (g.critB || 0), armor: u.armor || 0, chill: u.chill || 0, antiBig: u.antiBig, stalker: u.stalker,
+        proj: u.proj, splash: u.splash ? u.splash * (g.splashM || 1) : 0, fixed: u.fixed, regen: g.regen || 0, tgt: null, rt: 0, alive: true, hit: 0, face: side === 'p' ? -1 : 1, slow: 0,
+        charge: g.type === 'chevalier', burnDps: g.type === 'mage' || g.type === 'dragonnet' ? 2 * (g.burn || 1) : g.type === 'brasero' ? 3 : 0,
         heal: (u.heal || 0) * (g.healM || 1) * (g.hpM || 1), necro: g.necro || 0, burnT: 0, burnV: 0, revive: g.type === 'squelette' && R() < 0.3 };
-      if (champ && g.ench && g.ench.length) applyEnch(o, g.ench);
+      if (champ && g.ench && g.ench.length) { applyEnch(o, g.ench); if (g.champM > 1) { o.max *= g.champM; o.hp = o.max; o.dmg *= g.champM; } }
       self.units.push(o);
     }
     const H = FIELD_H, W = FIELD_W;
@@ -516,6 +554,7 @@
       }
     });
     if (this.effects.includes('brume')) this.units.forEach(u => { if (u.side === 'e') { u.max *= 0.8; u.hp = u.max; } });
+    if (this.effects.includes('recrues')) for (let k = 0; k < 6; k++) add('p', { type: 'soldat', hpM: 1, dmgM: 1, rngM: 1, n: 1 }, W / 2 + (k - 2.5) * 14, H / 2 + 120);
     if (this.effects.includes('braises')) this.units.forEach(u => { if (u.side === 'e') { u.hp *= 0.7; } });
   }
 
@@ -547,7 +586,7 @@
       }
       if (!u.tgt || !u.tgt.alive || u.rt <= 0) {
         let best = null, bd = 1e9;
-        for (const v of live) { if (!v.alive || v.side === u.side) continue; const d = (v.x - u.x) ** 2 + (v.y - u.y) ** 2; if (d < bd) { bd = d; best = v; } }
+        for (const v of live) { if (!v.alive || v.side === u.side) continue; let d = (v.x - u.x) ** 2 + (v.y - u.y) ** 2; if (u.stalker && v.rng > 40 && !v.fixed) d *= 0.05; if (d < bd) { bd = d; best = v; } }
         u.tgt = best; u.rt = 0.4;
       }
       const t = u.tgt; if (!t) continue;
@@ -562,6 +601,8 @@
         const crit = u.crit && this.R() < u.crit;
         let dmg = u.dmg * (crit ? 2 : 1);
         if (u.charge) { dmg *= 3; u.charge = false; }
+        if (u.antiBig && BIG.has(t.type)) dmg *= 2;
+        if (u.side === 'p' && this.t < 15 && this.effects.includes('rage')) dmg *= 1.4;
         if (u.type === 'loup') { let k = 0; for (const v of live) if (v !== u && v.alive && v.side === u.side && v.type === 'loup' && (v.x - u.x) ** 2 + (v.y - u.y) ** 2 < 2500) k++; dmg *= 1 + 0.1 * Math.min(5, k); }
         const dealt = this.hurt(t, dmg, u);
         if (u.burnDps) { t.burnT = 3; t.burnV = Math.max(t.burnV || 0, u.burnDps); }
@@ -595,7 +636,9 @@
   };
 
   Battle.prototype.hurt = function (u, dmg, src, dot) {
+    if (u.dodge && !dot && this.R() < u.dodge) return 0;
     if (u.armor) dmg *= 1 - u.armor;
+    if (u.thorns && src && src.alive && !src.proj && !dot) { const back = dmg * u.thorns; src.hp -= back; if (src.hp <= 0) { src.alive = false; this.fx.push({ k: 'die', x1: src.x, y1: src.y, life: 0.5, side: src.side, type: src.type }); } }
     const dealt = Math.min(dmg, Math.max(0, u.hp));
     u.hp -= dmg; if (!dot) u.hit = 0.12;
     if (u.hp <= 0 && u.alive) {
