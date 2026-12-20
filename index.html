@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#2b0f1f;--bg2:#3d1830;--deep:#1a0913;--ink:#f6ecdf;--dim:#c9adb9;--gold:#f2c14e;--teal:#4fd1c5;--red:#ff5d5d;
---bat:#d9534f;--eco:#7cb342;--aura:#a06ee0;--tour:#8d99ae;--sort:#f2c14e;--ench:#4fc3f7}
+--bat:#d9534f;--eco:#7cb342;--aura:#a06ee0;--tour:#8d99ae;--sort:#f2c14e;--ench:#4fc3f7;--tome:#c98a4b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -183,6 +183,17 @@ const ICONS = {
   sort_farms: '<path d="M20 36V14" stroke="#7cb342" stroke-width="3"/><ellipse cx="14" cy="18" rx="6" ry="3" fill="#7cb342" transform="rotate(-30 14 18)"/><ellipse cx="26" cy="12" rx="6" ry="3" fill="#9ccc65" transform="rotate(30 26 12)"/>',
   sort_brume: '<path d="M4 16h24M10 22h26M4 28h22" stroke="#8cc152" stroke-width="3.5" stroke-linecap="round"/>',
   sort_blizzard: '<path d="M20 4v32M6 12l28 16M34 12L6 28" stroke="#a6dcff" stroke-width="3" stroke-linecap="round"/>',
+  marche: '<path d="M5 18h30l-3-8H8z" fill="#d9534f"/><path d="M5 18h30" stroke="#f6ecdf" stroke-width="2" stroke-dasharray="5 5"/><path d="M8 18h24v16H8z" fill="#a1824a"/><circle cx="15" cy="27" r="3" fill="#f2c14e"/><circle cx="24" cy="28" r="3.5" fill="#7cb342"/>',
+  mine: '<path d="M3 36L14 12h12l11 24z" fill="#6b5a4e"/><path d="M14 36v-9a6 6 0 0 1 12 0v9z" fill="#1a0913"/><path d="M12 9l9 9M18 6l-8 8" stroke="#c3cad8" stroke-width="2.6"/><circle cx="30" cy="30" r="2.4" fill="#f2c14e"/>',
+  tambour: '<ellipse cx="20" cy="14" rx="12" ry="5" fill="#f6ecdf"/><path d="M8 14v14c0 3 5 6 12 6s12-3 12-6V14c0 3-5 5-12 5s-12-2-12-5z" fill="#c0504d"/><path d="M8 18l24 10M32 18L8 28" stroke="#f2c14e" stroke-width="1.5"/><path d="M12 3l6 9M28 3l-6 9" stroke="#8a6a43" stroke-width="2.4"/>',
+  necropole: '<path d="M8 36V16a12 12 0 0 1 24 0v20z" fill="#5d6470"/><path d="M16 36V24a4 4 0 0 1 8 0v12z" fill="#1a0913"/><circle cx="17" cy="15" r="2" fill="#8cc152"/><circle cx="23" cy="15" r="2" fill="#8cc152"/>',
+  monastere: '<path d="M6 36V20l8-6 8 6v16z" fill="#e8dcc8"/><path d="M22 36V12l6-6 6 6v24z" fill="#d4c5ad"/><circle cx="28" cy="15" r="2.5" fill="#f2c14e"/><path d="M11 36v-6h6v6z" fill="#7a5560"/><path d="M14 14v-5M12 11h4" stroke="#7cb342" stroke-width="1.8"/>',
+  voliere: '<path d="M8 36V14a12 8 0 0 1 24 0v22z" fill="none" stroke="#c3cad8" stroke-width="2"/><path d="M14 14v22M20 9v27M26 14v22" stroke="#c3cad8" stroke-width="1.2"/><path d="M12 24l8-5 8 5-8-2z" fill="#a1824a"/>',
+  baliste: '<path d="M14 36l2-12h8l2 12z" fill="#6b4a2b"/><path d="M5 18c8-8 22-8 30 0" stroke="#8a6a43" stroke-width="3" fill="none"/><path d="M5 18L20 24 35 18" stroke="#f6ecdf" stroke-width="1.2" fill="none"/><path d="M20 26V4" stroke="#c3cad8" stroke-width="2.4"/><path d="M17 7l3-5 3 5z" fill="#c3cad8"/>',
+  brasero: '<path d="M10 22h20l-4 8H14z" fill="#5d6470"/><path d="M17 30h6v6h-6z" fill="#3e434c"/><path d="M20 3c7 7-1 9 5 17H15c-4-6 5-8 5-17z" fill="#ff7043"/><path d="M20 10c3 4-1 5 2 10h-4c-2-4 2-5 2-10z" fill="#ffd166"/>',
+  tome_expand: '<path d="M6 8h12a3 3 0 0 1 2 1 3 3 0 0 1 2-1h12v24H22a3 3 0 0 0-2 1 3 3 0 0 0-2-1H6z" fill="#c98a4b"/><path d="M20 9v24" stroke="#6b4a2b" stroke-width="1.5"/><path d="M10 20h6M13 17v6M24 20h6M27 17v6" stroke="#f6ecdf" stroke-width="2"/>',
+  tome_clone: '<path d="M6 8h12a3 3 0 0 1 2 1 3 3 0 0 1 2-1h12v24H22a3 3 0 0 0-2 1 3 3 0 0 0-2-1H6z" fill="#8e7cc3"/><path d="M20 9v24" stroke="#4a3b75" stroke-width="1.5"/><rect x="9" y="15" width="7" height="9" fill="#f6ecdf"/><rect x="24" y="15" width="7" height="9" fill="#f6ecdf" opacity=".6"/>',
+  tome_sacrifice: '<path d="M6 8h12a3 3 0 0 1 2 1 3 3 0 0 1 2-1h12v24H22a3 3 0 0 0-2 1 3 3 0 0 0-2-1H6z" fill="#7a2e2e"/><path d="M20 9v24" stroke="#3a1010" stroke-width="1.5"/><path d="M12 14c3 4-1 5 1 9h-3c-2-4 2-5 2-9zM28 14c3 4-1 5 1 9h-3c-2-4 2-5 2-9z" fill="#ff7043"/>',
   ench_lame: '<path d="M27 4l6 3-17 17-3-3z" fill="#e8f6ff"/><path d="M11 22l7 7M8 30l5-5" stroke="#8a6a43" stroke-width="3.5"/><circle cx="25" cy="12" r="9" fill="#4fc3f733"/>',
   ench_egide: '<path d="M20 3l14 5v10c0 9-6 15-14 19C12 33 6 27 6 18V8z" fill="#f2c14e"/><path d="M20 8l9 3v7c0 6-4 10-9 13-5-3-9-7-9-13v-7z" fill="#4fc3f7"/>',
   ench_soif: '<path d="M20 4c7 10 11 15 11 21a11 11 0 0 1-22 0c0-6 4-11 11-21z" fill="#c62828"/><path d="M15 25a5 5 0 0 0 5 5" stroke="#ffcdd2" stroke-width="2.5" fill="none"/>',
@@ -195,6 +206,7 @@ const ICONS = {
 function icon(id) {
   const c = C.CARDS[id];
   if (c && c.kind === 'ench') return SV(ICONS['ench_' + id]);
+  if (c && c.kind === 'tome') return SV(ICONS['tome_' + c.tome]);
   if (c && c.kind === 'sort') return SV(ICONS['sort_' + (c.fx === 'battle' ? c.b : c.fx)] || ICONS.sort_lvl);
   return SV(ICONS[id] || ICONS.tour);
 }
@@ -219,8 +231,8 @@ function unitLine(id) {
   const st = C.unitStats(c.unit);
   return ` (${st.name} : ${st.hp} PV, ${fmt(st.dmg)} att., ${fmt(st.dps)} dégâts/s, vitesse ${st.fixed ? 'fixe' : st.spd}, critique ${st.crit} %)`;
 }
-const KCOL = { bat: 'var(--bat)', eco: 'var(--eco)', aura: 'var(--aura)', tour: 'var(--tour)', sort: 'var(--sort)', ench: 'var(--ench)' };
-const KNAME = { bat: 'Militaire', eco: 'Économie', aura: 'Soutien', tour: 'Défense', sort: 'Sort', ench: 'Enchantement' };
+const KCOL = { bat: 'var(--bat)', eco: 'var(--eco)', aura: 'var(--aura)', tour: 'var(--tour)', sort: 'var(--sort)', ench: 'var(--ench)', tome: 'var(--tome)' };
+const KNAME = { bat: 'Militaire', eco: 'Économie', aura: 'Soutien', tour: 'Défense', sort: 'Sort', ench: 'Enchantement', tome: 'Tome' };
 const RIVAL_ICON = { marais: 'terrier', givre: 'antre', cendres: 'pyro', bois: 'taniere', acier: 'arsenal' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rival = id => C.RIVALS.find(r => r.id === id);
@@ -277,6 +289,7 @@ function render() {
     if (sel == null) hint = s.loot && !s.played ? 'Jouez la carte butin et une carte de votre main.' : s.loot ? 'Jouez maintenant votre carte butin.' : 'Choisissez une carte à jouer.';
     else if (selCard.kind === 'sort' && !selCard.target) hint = 'Touchez à nouveau la carte pour lancer le sort.';
     else if (selCard.kind === 'sort') hint = 'Touchez un bâtiment à améliorer.';
+    else if (selCard.kind === 'tome') hint = 'Touchez une case occupée pour lire le tome.';
     else if (selCard.kind === 'ench') hint = 'Touchez un bâtiment qui forme des unités : une seule de ses unités sera enchantée.';
     else hint = 'Posez-la sur un terrain libre, ou sur un bâtiment identique pour le monter de niveau.';
   } else hint = s.pending.length ? 'Sort préparé pour le prochain combat.' : '';
@@ -298,6 +311,7 @@ function statBlock(type, g) {
     ['PV', st.hp, up(st.hp, b.hp)], ['Attaque', fmt(st.dmg), up(st.dmg, b.dmg)], ['Cadence', fmt(st.cd) + ' s', ''],
     ['Dégâts/s', fmt(st.dps), up(st.dmg, b.dmg)], ['Critique', st.crit + ' % (x2)', ''], ['Vitesse', st.fixed ? 'Fixe' : st.spd, ''],
     ['Portée', st.rng, up(st.rng, b.rng)], st.splash ? ['Zone', st.splash, ''] : null, st.regen ? ['Régén.', fmt(st.regen) + '/s', ' style="color:var(--teal)"'] : null,
+    st.heal ? ['Soins', fmt(st.heal) + ' PV', ''] : null,
     st.steal ? ['Vol de vie', Math.round(st.steal * 100) + ' %', ' style="color:var(--ench)"'] : null,
     st.chill ? ['Gel', '-50 % ' + st.chill + ' s', ' style="color:var(--ench)"'] : null,
     st.armor ? ['Armure', '-' + Math.round(st.armor * 100) + ' %', ' style="color:var(--ench)"'] : null,
@@ -336,7 +350,7 @@ function tileInfo(i) {
   const buffs = [bf.hp && `PV ${bf.hp > 0 ? '+' : ''}${Math.round(bf.hp * 100)} %`, bf.dmg && `dégâts +${Math.round(bf.dmg * 100)} %`, bf.regen && `régénération ${bf.regen} PV/s`].filter(Boolean).join(', ');
   const grp = C.playerArmy(s).find(g => g.cell === i);
   const si = C.skillInfo(s, i);
-  const NEED = { archerie: 'une Archerie', caserne: 'une Caserne', ferme: 'une Ferme', bosquet: 'un Bosquet sacré', autel: 'un Autel des braises', militaire: 'un bâtiment militaire' };
+  const NEED = { archerie: 'une Archerie', caserne: 'une Caserne', ferme: 'une Ferme', bosquet: 'un Bosquet sacré', autel: 'un Autel des braises', militaire: 'un bâtiment militaire', tour: 'une Tour de guet', chapelle: 'une Chapelle', forge: 'une Forge', mine: 'une Mine' };
   const skillBox = si ? `<div class="skill"><b>Compétence : ${esc(si.skill.name)}</b><small>${esc(si.skill.desc)}</small>${si.skill.need ? (si.link
     ? `<i style="color:var(--gold)">Lien actif${si.k > 1 ? ' x' + si.k : ''}</i>` : `<i style="color:var(--dim)">Lien inactif : posez ${NEED[si.skill.need]} sur une case voisine.</i>`) : ''}</div>` : '';
   const lf = linksFor(b.id);
@@ -346,7 +360,7 @@ function tileInfo(i) {
   const can = b.lvl < C.MAX_LVL;
   openSheet(`<h2>${esc(c.name)}, niveau ${b.lvl}</h2><p>${esc(c.desc)}</p>
     ${n ? `<p>À ce niveau : ${n} ${esc(C.UNITS[c.unit].name.toLowerCase())}${n > 1 ? 's' : ''} par combat.</p>${unitCard(c.unit, grp, n, '', 1)}${champCard(c.unit, grp)}` : ''}
-    ${c.kind === 'eco' ? `<p>Rapporte actuellement ${Math.round(c.gold * b.lvl * (s.decrees.includes('fertile') ? 1.5 : 1))} or par an.</p>` : ''}
+    ${c.kind === 'eco' ? `<p>Rapporte actuellement ${C.ecoGold(s, i)} or par an.</p>` : ''}
     ${buffs && n ? `<p>Bonus des voisins : ${buffs}.</p>` : ''}${skillBox}${linkBox}
     <div class="row"><button class="btn" data-a="close">Fermer</button>${can ? `<button class="btn go" data-a="upgrade" data-i="${i}" ${s.gold < cost ? 'disabled' : ''}>Améliorer (${cost} or)</button>` : '<button class="btn" disabled>Niveau max</button>'}</div>`);
 }
@@ -384,10 +398,11 @@ function intro() {
   <ul class="rules">
     <li>Chaque année, jouez <b>une carte</b> parmi 3 tirées au hasard. Après une victoire, vous devez aussi jouer la <b>carte butin</b>.</li>
     <li>Une carte posée sur un bâtiment identique le fait <b>monter de niveau</b>.</li>
-    <li>Les bâtiments de soutien renforcent les <b>8 cases voisines</b>. La position compte : les rangées du haut partent en première ligne.</li>
+    <li>Les bâtiments de soutien renforcent les <b>4 cases voisines</b> (en croix : haut, bas, gauche, droite). La position compte : les rangées du haut partent en première ligne.</li>
     <li>L'or sert à défricher, améliorer et relancer votre main.</li>
     <li>Puis votre armée affronte le rival de l'année. Victoire : pillez une de ses cartes. Défaite : perdez une vie (3 au total).</li>
     <li>Chaque unité a une <b>compétence</b>. La plupart s'activent par un <b>lien</b> : une carte précise posée à côté (ex. Caserne et Archerie se renforcent). En choisissant une carte, les cases qui créent un lien affichent « +1 lien ».</li>
+    <li>Les <b>tomes</b> se lisent sur une case occupée : défricher, copier un bâtiment, ou le sacrifier pour renforcer ses voisins.</li>
     <li>Les <b>enchantements</b> se posent sur un bâtiment militaire : une seule de ses unités devient un champion (halo bleu en combat).</li>
     <li>Tous les 5 ans, choisissez un décret permanent.</li>
   </ul><button class="btn go" data-a="close">Prendre la couronne</button>`, true);
@@ -411,7 +426,7 @@ $('board').addEventListener('click', e => {
   if (sel != null && C.canPlay(s, sel, i)) {
     const id = C.cardAt(s, sel), was = s.grid[i];
     C.play(s, sel, i); sel = null;
-    toast(C.CARDS[id].kind === 'ench' ? C.CARDS[id].name + ' : une unité devient champion' : C.CARDS[id].kind === 'sort' ? 'Bénédiction !' : (was ? C.CARDS[id].name + ' monte au niveau ' + s.grid[i].lvl : C.CARDS[id].name + ' construite'));
+    toast(C.CARDS[id].kind === 'tome' ? C.CARDS[id].name + ' lu' : C.CARDS[id].kind === 'ench' ? C.CARDS[id].name + ' : une unité devient champion' : C.CARDS[id].kind === 'sort' ? 'Bénédiction !' : (was ? C.CARDS[id].name + ' monte au niveau ' + s.grid[i].lvl : C.CARDS[id].name + ' construite'));
     return render();
   }
   if (sel != null && s.unlocked[i]) { toast(s.grid[i] ? 'Seul un bâtiment identique peut être amélioré par cette carte.' : 'Ce sort vise un bâtiment.'); return; }
@@ -500,9 +515,11 @@ addEventListener('resize', () => { if ($('battle').classList.contains('on')) { l
 function drawUnit(u, col) {
   const x = u.x, y = u.y, r = u.r * 1.3;
   ctx.save(); ctx.translate(x, y);
-  if (u.type === 'tour') {
-    ctx.fillStyle = '#9aa3b5'; ctx.fillRect(-r, -r * 1.4, r * 2, r * 2.4);
-    ctx.fillStyle = '#c3cad8'; for (let k = -1; k <= 1; k++) ctx.fillRect(k * r * .7 - 2.5, -r * 1.8, 5, 5);
+  if (u.type === 'tour' || u.type === 'baliste' || u.type === 'brasero') {
+    ctx.fillStyle = u.type === 'baliste' ? '#8a6a43' : u.type === 'brasero' ? '#5d6470' : '#9aa3b5'; ctx.fillRect(-r, -r * 1.4, r * 2, r * 2.4);
+    if (u.type === 'tour') { ctx.fillStyle = '#c3cad8'; for (let k = -1; k <= 1; k++) ctx.fillRect(k * r * .7 - 2.5, -r * 1.8, 5, 5); }
+    else if (u.type === 'baliste') { ctx.strokeStyle = '#f6ecdf'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -r * .4, r, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -r * 1.9); ctx.lineTo(0, r * .3); ctx.stroke(); }
+    else { ctx.fillStyle = '#ff7043'; ctx.beginPath(); ctx.moveTo(-r * .7, -r * 1.4); ctx.quadraticCurveTo(0, -r * 3, r * .7, -r * 1.4); ctx.fill(); }
     ctx.fillStyle = col; ctx.fillRect(-r, r * .6, r * 2, 3);
   } else {
     if (u.type === 'loup') { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.3, r * .8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-3, -r * .6); ctx.lineTo(-1, -r * 1.3); ctx.lineTo(1, -r * .6); ctx.fill(); }
@@ -517,6 +534,8 @@ function drawUnit(u, col) {
       case 'geant': ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.moveTo(-r * .6, r * .1); ctx.lineTo(0, r * 1.1); ctx.lineTo(r * .6, r * .1); ctx.fill(); ctx.fillStyle = '#1a0913'; ctx.fillRect(-r * .4, -r * .35, 2, 2); ctx.fillRect(r * .25, -r * .35, 2, 2); break;
       case 'mage': ctx.fillStyle = '#6b3b3b'; ctx.beginPath(); ctx.moveTo(-r, -r * .4); ctx.lineTo(0, -r * 2.2); ctx.lineTo(r, -r * .4); ctx.fill(); break;
       case 'squelette': ctx.fillStyle = '#1a0913'; ctx.fillRect(-2.5, -1.5, 2, 2); ctx.fillRect(.5, -1.5, 2, 2); break;
+      case 'faucon': ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-r * 2.2, -r * .2); ctx.lineTo(0, -r * .6); ctx.lineTo(r * 2.2, -r * .2); ctx.lineTo(0, r * .3); ctx.fill(); ctx.fillStyle = '#ffde59'; ctx.fillRect(-1, -r * .9, 2, 2); break;
+      case 'moine': ctx.fillStyle = '#8a6a43'; ctx.beginPath(); ctx.arc(0, -r * .2, r * .75, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#7cb342'; ctx.fillRect(-1, r * .1, 2, r * .7); ctx.fillRect(-r * .35, r * .3, r * .7, 2); break;
       case 'chevalier': ctx.fillStyle = '#c3cad8'; ctx.fillRect(-r * .6, -r * .5, r * 1.2, r * .5); ctx.fillStyle = '#d9534f'; ctx.beginPath(); ctx.ellipse(0, -r * 1.1, r * .3, r * .6, 0, 0, 7); ctx.fill(); break;
     }
   }
@@ -540,6 +559,7 @@ function draw() {
       const col = f.type === 'mage' ? '#ff9a3d' : f.side === 'p' ? '#f6ecdf' : '#ffd1d1';
       ctx.strokeStyle = f.crit ? '#ffde59' : col; ctx.lineWidth = f.type === 'mage' ? 2.5 : f.crit ? 2.4 : 1.2; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
       if (f.splash) { ctx.globalAlpha = .35; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(f.x2, f.y2, f.splash, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    } else if (f.k === 'heal') { ctx.strokeStyle = '#9ccc65'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke(); ctx.fillStyle = '#9ccc65'; ctx.fillRect(f.x2 - 4, f.y2 - 1, 8, 2); ctx.fillRect(f.x2 - 1, f.y2 - 4, 2, 8);
     } else if (f.k === 'reborn') { ctx.globalAlpha = Math.min(1, f.life); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x1, f.y1, 22 - f.life * 14, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
     } else if (f.k === 'hit') { ctx.strokeStyle = f.crit ? '#ffde59' : '#fff'; ctx.lineWidth = f.crit ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(f.x2 - 3, f.y2 - 3); ctx.lineTo(f.x2 + 3, f.y2 + 3); ctx.stroke(); }
   }
