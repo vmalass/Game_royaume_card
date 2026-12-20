@@ -30,7 +30,7 @@ function bot(seed, smart) {
     const r = C.resolve(s, w, b.pillage);
     if (s.over) break;
     if (r.loot) { const pick = r.loot.find(id=>C.CARDS[id].kind==='bat') || r.loot[0]; C.takeLoot(s, pick); }
-    if (C.needsDecree(s)) C.addDecree(s, C.decreeChoices(s)[0]);
+    C.autoEvents(s);
     C.nextYear(s);
   }
   global.LR=global.LR||{}; s.log.forEach(l=>{const o=(LR[l.r]=LR[l.r]||[0,0]); o[l.w?0:1]++;}); return { year: s.year, won: s.won, lives: s.lives, losses: s.log.filter(l=>!l.w).map(l=>l.y) };

@@ -47,7 +47,7 @@ background:linear-gradient(#3b5d2c,#2f4a24);padding:6px;border-radius:16px;box-s
 .tile .lv{position:absolute;left:3px;bottom:2px;display:flex;gap:2px}
 .tile .lv i{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px #0006}
 .tile .n{position:absolute;right:3px;top:2px;font-size:11px;font-weight:700;background:#000a;border-radius:6px;padding:0 4px}
-.tile .en{position:absolute;left:4px;top:4px;width:11px;height:11px;transform:rotate(45deg);background:#4fc3f7;box-shadow:0 0 6px #4fc3f7,0 0 0 1px #0008}
+.tile .en{position:absolute;left:4px;top:4px;min-width:12px;height:12px;border-radius:3px;font:800 9px/12px 'Alegreya Sans';color:#0a2540;text-align:center;background:#4fc3f7;box-shadow:0 0 6px #4fc3f7,0 0 0 1px #0008}
 .tile .sk{position:absolute;right:3px;bottom:2px;width:14px;height:14px}
 .tile .lk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--gold);color:#2b0f1f;font:800 11px/1 "Alegreya Sans";padding:3px 5px;border-radius:6px;white-space:nowrap}
 .skill{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:#0003;border-left:4px solid var(--gold)}
@@ -233,9 +233,11 @@ function unitLine(id) {
 }
 const KCOL = { bat: 'var(--bat)', eco: 'var(--eco)', aura: 'var(--aura)', tour: 'var(--tour)', sort: 'var(--sort)', ench: 'var(--ench)', tome: 'var(--tome)' };
 const KNAME = { bat: 'Militaire', eco: 'Économie', aura: 'Soutien', tour: 'Défense', sort: 'Sort', ench: 'Enchantement', tome: 'Tome' };
-const RIVAL_ICON = { marais: 'terrier', givre: 'antre', cendres: 'pyro', bois: 'taniere', acier: 'arsenal' };
+const RIVAL_ICON = { marais: 'terrier', givre: 'antre', cendres: 'pyro', bois: 'taniere', acier: 'arsenal', horde: 'tambour' };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const rival = id => C.RIVALS.find(r => r.id === id);
+const rival = id => C.rivalById(id);
+const EV_NAME = { council: 'Conseil royal', prophet: 'Prophète', war: 'Déclaration de guerre', merchant: 'Marchands', tower: 'Terrain offert', peace: 'Offre de paix' };
+function nextEventYear() { const ys = Object.keys(C.EVENTS).map(Number).filter(y => y >= s.year).sort((a, b) => a - b); return ys.length ? ys[0] : null; }
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 1700); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -251,13 +253,13 @@ function render() {
   const comp = eg.map(g => g.n + ' ' + C.UNITS[g.type].name.toLowerCase() + (g.n > 1 ? 's' : '')).join(' · ');
   const r = $('rival'); r.style.setProperty('--rc', rv.col);
   r.innerHTML = `<span class="crest">${icon(RIVAL_ICON[rv.id])}</span><b>${esc(rv.name)} attaque</b><small>${esc(comp)}</small>
-    <div class="bar">Vous ${pp}<i><span style="width:${100 * pp / (pp + ep)}%;background:var(--teal)"></span><span style="flex:1;background:${rv.col}"></span></i>${ep} eux</div><small style="grid-column:1/-1">Touchez pour voir les stats de leurs unités</small>`;
+    <div class="bar">Vous ${pp}<i><span style="width:${100 * pp / (pp + ep)}%;background:var(--teal)"></span><span style="flex:1;background:${rv.col}"></span></i>${ep} eux</div><small style="grid-column:1/-1">${s.attacker === 'horde' ? 'Horde neutre : butin spécial si vous la battez. ' : ''}En guerre : ${s.war.map(id => esc(rival(id).name)).join(', ')}.${(() => { const y = nextEventYear(); return y ? ' Après le combat de l\'an ' + y + ' : ' + C.EVENTS[y].map(e => EV_NAME[e]).join(', ') + '.' : ''; })()}${s.blessing ? ' Bénédiction à l\'an 16 : ' + esc(C.BLESSINGS.find(b => b.id === s.blessing).name) + '.' : ''} Touchez pour les stats.</small>`;
   // Grille
   const selCard = sel != null ? C.CARDS[C.cardAt(s, sel)] : null;
   const auraCells = new Set();
   if (selCard && selCard.kind === 'aura') { /* rien */ }
   $('board').innerHTML = s.grid.map((b, i) => {
-    if (!s.unlocked[i]) return `<button class="tile locked ${C.canUnlock(s, i) ? 'can' : ''}" data-i="${i}" aria-label="Terrain verrouillé">${C.canUnlock(s, i) ? C.plotCost(s) + ' or' : ''}</button>`;
+    if (!s.unlocked[i]) return `<button class="tile locked ${C.canUnlock(s, i) ? 'can' : ''}" data-i="${i}" aria-label="Terrain verrouillé">${C.canUnlock(s, i) ? (C.plotCost(s) ? C.plotCost(s) + ' or' : 'Gratuit') : ''}</button>`;
     const ok = sel != null && C.canPlay(s, sel, i) && (selCard.kind !== 'sort' || selCard.target);
     const gain = ok ? C.linkGain(s, sel, i) : 0;
     const si = b ? C.skillInfo(s, i) : null;
@@ -265,7 +267,7 @@ function render() {
     const bf = C.buffsAt(s, i), buffed = b && n && (bf.hp || bf.dmg || bf.regen);
     const lv = b && b.id !== 'chateau' ? `<span class="lv">${'<i></i>'.repeat(b.lvl)}</span>` : (b ? `<span class="lv">${'<i></i>'.repeat(b.lvl)}</span>` : '');
     const name = b ? (b.id === 'chateau' ? 'Château' : C.CARDS[b.id].name) + ' niveau ' + b.lvl : 'Terrain libre';
-    return `<button class="tile ${ok ? 'ok' : ''} ${buffed ? 'buff' : ''}" data-i="${i}" aria-label="${esc(name)}">${b ? icon(b.id) : ''}${b && b.ench ? '<span class="en"></span>' : ''}${lv}${n ? `<span class="n">${n}</span>` : ''}${si && si.link ? SK_ICO : ''}${gain > 0 ? `<span class="lk">+${gain} lien${gain > 1 ? 's' : ''}</span>` : ''}</button>`;
+    return `<button class="tile ${ok ? 'ok' : ''} ${buffed ? 'buff' : ''}" data-i="${i}" aria-label="${esc(name)}">${b ? icon(b.id) : ''}${C.enchList(b).length ? `<span class="en">${C.enchList(b).length > 1 ? C.enchList(b).length : ''}</span>` : ''}${lv}${n ? `<span class="n">${n}</span>` : ''}${si && si.link ? SK_ICO : ''}${gain > 0 ? `<span class="lk">+${gain} lien${gain > 1 ? 's' : ''}</span>` : ''}</button>`;
   }).join('');
   // Main
   // Carte butin (obligatoire)
@@ -290,7 +292,7 @@ function render() {
     else if (selCard.kind === 'sort' && !selCard.target) hint = 'Touchez à nouveau la carte pour lancer le sort.';
     else if (selCard.kind === 'sort') hint = 'Touchez un bâtiment à améliorer.';
     else if (selCard.kind === 'tome') hint = 'Touchez une case occupée pour lire le tome.';
-    else if (selCard.kind === 'ench') hint = 'Touchez un bâtiment qui forme des unités : une seule de ses unités sera enchantée.';
+    else if (selCard.kind === 'ench') hint = 'Touchez un bâtiment qui forme des unités : une seule de ses unités sera enchantée. Les enchantements se cumulent sur ce même champion (5 au maximum).';
     else hint = 'Posez-la sur un terrain libre, ou sur un bâtiment identique pour le monter de niveau.';
   } else hint = s.pending.length ? 'Sort préparé pour le prochain combat.' : '';
   $('hint').textContent = hint;
@@ -315,7 +317,7 @@ function statBlock(type, g) {
     st.steal ? ['Vol de vie', Math.round(st.steal * 100) + ' %', ' style="color:var(--ench)"'] : null,
     st.chill ? ['Gel', '-50 % ' + st.chill + ' s', ' style="color:var(--ench)"'] : null,
     st.armor ? ['Armure', '-' + Math.round(st.armor * 100) + ' %', ' style="color:var(--ench)"'] : null,
-    st.rebirth ? ['Renaissance', '1 fois', ' style="color:var(--ench)"'] : null,
+    st.rebirth ? ['Renaissance', st.rebirth + ' fois', ' style="color:var(--ench)"'] : null,
     ['Valeur', fmt(st.cost) + ' pt', ''],
   ].filter(Boolean);
   return `<div class="sg">${cells.map(([l, v, c]) => `<span><small>${l}</small><b${c}>${v}</b></span>`).join('')}</div>`;
@@ -325,8 +327,10 @@ function unitCard(type, g, n, title, noSkill) {
   return `<div class="unit"${title ? ' style="box-shadow:inset 0 0 0 2px var(--ench)"' : ''}><h3>${esc(title || C.UNITS[type].name)}${n ? ` <em>x${n}</em>` : ''}</h3>${statBlock(type, g)}${sk && !title && !noSkill ? `<small style="font-size:13.5px"><b style="color:var(--gold)">${esc(sk.name)}</b> : ${esc(sk.desc)}</small>` : ''}</div>`;
 }
 function champCard(type, g) {
-  if (!g || !g.ench) return '';
-  return unitCard(type, Object.assign({}, g, { champ: 1 }), 1, 'Champion : ' + C.UNITS[type].name + ' (' + C.CARDS[g.ench].name + ')');
+  if (!g || !g.ench || !g.ench.length) return '';
+  const counts = {}; g.ench.forEach(id => counts[id] = (counts[id] || 0) + 1);
+  const names = Object.entries(counts).map(([id, n]) => C.CARDS[id].name + (n > 1 ? ' x' + n : '')).join(', ');
+  return unitCard(type, Object.assign({}, g, { champ: 1 }), 1, 'Champion : ' + C.UNITS[type].name + ' (' + names + ')');
 }
 const STAT_NOTE = '<p style="font-size:13px">Dégâts/s inclut les critiques. Vitesse et portée en unités du champ de bataille (largeur 360). Valeur : coût en points d\'armée, utilisé pour composer les armées ennemies. En vert ou rouge : modifié par les bonus.</p>';
 function bestiary() {
@@ -374,6 +378,7 @@ function showPhase() {
     const rv = rival(s.attacker);
     openSheet(`<h2>Victoire</h2><p>Vous pillez le paquet ${esc(rv.de)}. Choisissez une carte à ajouter au vôtre.</p>` +
       choiceList((s.lootOpts || rv.loot).map(id => ({ a: 'loot', v: id, ico: icon(id), name: C.CARDS[id].name, desc: KNAME[C.CARDS[id].kind] + ' : ' + C.CARDS[id].desc + unitLine(id), k: KCOL[C.CARDS[id].kind] }))), true);
+  } else if (s.phase === 'event') { afterLoot();
   } else if (s.phase === 'decree') {
     openSheet(`<h2>Décret royal</h2><p>${s.year} ans de règne. Promulguez un décret permanent.</p>` +
       choiceList(s.dOpts.map(id => { const d = C.DECREES.find(x => x.id === id); return { a: 'decree', v: id, ico: SV(ICONS.sort_castle), name: d.name, desc: d.desc }; })), true);
@@ -388,10 +393,30 @@ function bestYear() { let b = s.best; try { b = Math.max(b, +localStorage.getIte
 
 function afterLoot() {
   if (s.over) { s.phase = 'over'; return showPhase(); }
-  if (C.needsDecree(s) && s.decreedYear !== s.year) { s.phase = 'decree'; s.dOpts = C.decreeChoices(s); save(); return showPhase(); }
+  const e = C.prepareEvent(s);
+  if (e) { s.phase = 'event'; save(); return showEvent(e); }
   C.nextYear(s); sel = null; closeSheet(); render();
   if (s.phase === 'victory') showPhase();
 }
+
+function showEvent(e) {
+  const ok = '<button class="btn go" data-a="ev">Continuer</button>';
+  if (e === 'council') return openSheet(`<h2>Conseil royal</h2><p>An ${s.year}. Le conseil vous propose trois décrets permanents. Choisissez-en un.</p>` +
+    choiceList(s.dOpts.map(id => { const d = C.DECREES.find(x => x.id === id); return { a: 'ev', v: id, ico: SV(ICONS.sort_castle), name: d.name, desc: d.desc }; })), true);
+  if (e === 'prophet') { const b = C.BLESSINGS.find(x => x.id === s.blessing); return openSheet(`<h2>Le prophète</h2><p>Un prophète prédit une bénédiction pour l'an 16 : <b>${esc(b.name)}</b> (${esc(b.desc)}). Tenez jusque-là.</p>${ok}`, true); }
+  if (e === 'war') return openSheet(`<h2>Déclaration de guerre</h2><p>${s.warNew ? esc(rival(s.warNew).le) + ' vous déclare la guerre.' : 'Aucune autre maison ne se joint à la guerre.'} Vous êtes en guerre contre : ${s.war.map(id => esc(rival(id).name)).join(', ')}.</p>${ok}`, true);
+  if (e === 'tower') return openSheet(`<h2>Terrain offert</h2><p>Des bâtisseurs vous offrent un terrain : votre prochain défrichement est gratuit.</p>${ok}`, true);
+  if (e === 'peace') {
+    if (!s.peaceOpts.length) return openSheet(`<h2>Offre de paix</h2><p>Aucune paix possible : vous n'êtes en guerre que contre une maison.</p>${ok}`, true);
+    return openSheet(`<h2>Offre de paix</h2><p>Un diplomate propose la paix avec l'une de ces maisons. Elle ne vous attaquera plus.</p>` +
+      choiceList(s.peaceOpts.map(id => ({ a: 'ev', v: id, ico: icon(RIVAL_ICON[id]), name: rival(id).name, desc: 'Faire la paix. Butin possible : ' + rival(id).loot.map(x => C.CARDS[x].name).join(', ') + '.', k: rival(id).col }))), true);
+  }
+  if (e === 'merchant') return openSheet(`<h2>Marchands</h2><p>Des marchands passent avec des cartes de toutes les maisons. Elles rejoignent votre paquet. Vous avez ${s.gold} or.</p>` +
+    `<div class="choices">${s.shop.map((it, k) => { const c = C.CARDS[it.id]; return `<button class="choice" data-a="buy" data-v="${k}" style="--k:${KCOL[c.kind]}" ${it.sold || s.gold < it.price ? 'disabled' : ''}>${icon(it.id)}<span><b>${esc(c.name)} : ${it.sold ? 'acheté' : it.price + ' or'}</b><small>${esc(KNAME[c.kind] + ' : ' + c.desc)}</small></span></button>`; }).join('')}</div>` +
+    '<button class="btn go" data-a="ev">Partir</button>', true);
+  finishAndGo();
+}
+function finishAndGo(v) { C.finishEvent(s, v || null); afterLoot(); }
 
 function intro() {
   openSheet(`<h2>Couronnes de Braise</h2><p>Cinq maisons rivales convoitent votre trône. Tenez ${C.YEARS} ans.</p>
@@ -403,8 +428,8 @@ function intro() {
     <li>Puis votre armée affronte le rival de l'année. Victoire : pillez une de ses cartes. Défaite : perdez une vie (3 au total).</li>
     <li>Chaque unité a une <b>compétence</b>. La plupart s'activent par un <b>lien</b> : une carte précise posée à côté (ex. Caserne et Archerie se renforcent). En choisissant une carte, les cases qui créent un lien affichent « +1 lien ».</li>
     <li>Les <b>tomes</b> se lisent sur une case occupée : défricher, copier un bâtiment, ou le sacrifier pour renforcer ses voisins.</li>
-    <li>Les <b>enchantements</b> se posent sur un bâtiment militaire : une seule de ses unités devient un champion (halo bleu en combat).</li>
-    <li>Tous les 5 ans, choisissez un décret permanent.</li>
+    <li>Les <b>enchantements</b> se posent sur un bâtiment militaire : une seule de ses unités devient un champion (halo bleu en combat). On peut cumuler jusqu'à 5 enchantements sur ce même champion, même identiques.</li>
+    <li>Vous êtes en guerre contre 3 maisons. Des événements rythment le règne : conseil royal (décret permanent) aux ans 4, 14 et 21, prophète (an 6), nouvelle guerre (an 8), marchands (ans 10 et 25), terrains offerts (ans 12 et 19), offre de paix (an 23). Une horde neutre attaque deux fois.</li>
   </ul><button class="btn go" data-a="close">Prendre la couronne</button>`, true);
 }
 
@@ -426,7 +451,7 @@ $('board').addEventListener('click', e => {
   if (sel != null && C.canPlay(s, sel, i)) {
     const id = C.cardAt(s, sel), was = s.grid[i];
     C.play(s, sel, i); sel = null;
-    toast(C.CARDS[id].kind === 'tome' ? C.CARDS[id].name + ' lu' : C.CARDS[id].kind === 'ench' ? C.CARDS[id].name + ' : une unité devient champion' : C.CARDS[id].kind === 'sort' ? 'Bénédiction !' : (was ? C.CARDS[id].name + ' monte au niveau ' + s.grid[i].lvl : C.CARDS[id].name + ' construite'));
+    toast(C.CARDS[id].kind === 'tome' ? C.CARDS[id].name + ' lu' : C.CARDS[id].kind === 'ench' ? C.CARDS[id].name + ' : champion enchanté (' + C.enchList(s.grid[i]).length + ')' : C.CARDS[id].kind === 'sort' ? 'Bénédiction !' : (was ? C.CARDS[id].name + ' monte au niveau ' + s.grid[i].lvl : C.CARDS[id].name + ' construite'));
     return render();
   }
   if (sel != null && s.unlocked[i]) { toast(s.grid[i] ? 'Seul un bâtiment identique peut être amélioré par cette carte.' : 'Ce sort vise un bâtiment.'); return; }
@@ -439,6 +464,8 @@ $('sheet').addEventListener('click', e => {
   else if (a === 'unlock') { C.unlock(s, +el.dataset.i); closeSheet(); render(); }
   else if (a === 'upgrade') { const i = +el.dataset.i; if (C.upgrade(s, i)) toast(C.CARDS[s.grid[i].id].name + ' niveau ' + s.grid[i].lvl); closeSheet(); render(); }
   else if (a === 'loot') { C.takeLoot(s, el.dataset.v); toast(C.CARDS[el.dataset.v].name + ' : à jouer cette année, en plus d\'une carte de la main'); afterLoot(); }
+  else if (a === 'ev') finishAndGo(el.dataset.v);
+  else if (a === 'buy') { if (C.buy(s, +el.dataset.v)) toast('Carte ajoutée au paquet'); save(); render(); showEvent('merchant'); }
   else if (a === 'decree') { C.addDecree(s, el.dataset.v); s.decreedYear = s.year; afterLoot(); }
   else if (a === 'new') { s = C.newGame(); sel = null; closeSheet(); render(); intro(); }
   else if (a === 'units') bestiary();

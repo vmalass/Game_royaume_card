@@ -1,5 +1,5 @@
 /* Service worker : permet de jouer hors ligne. Changer VERSION à chaque mise à jour du jeu. */
-const VERSION = 'couronnes-v3';
+const VERSION = 'couronnes-v4';
 const FILES = ['./', './index.html', './core.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

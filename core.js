@@ -83,6 +83,29 @@
     { id: 'acier', de: "de l'Ordre d'Acier", le: "L'Ordre d'Acier",   name: "Ordre d'Acier",      col: '#cfd3dd', mix: { chevalier: 2, soldat: 2, archer: 2 }, loot: ['ecurie', 'arsenal', 'tresor', 'mithril', 'monastere', 'mine'] },
   ];
 
+  // Horde neutre : attaque deux fois par partie à la place d'une maison en guerre, butin spécial
+  const HORDE = { id: 'horde', de: 'de la Horde sauvage', le: 'La Horde sauvage', name: 'Horde sauvage', col: '#c792ea', boost: 1.1,
+    mix: { geant: 1, gobelin: 3, loup: 2, squelette: 2, mage: 1 },
+    loot: ['lame', 'egide', 'soif', 'coeur', 'phenix', 'hate', 'mithril', 't_clone', 't_sacrifice', 't_expansion'] };
+  function rivalById(id) { return id === 'horde' ? HORDE : RIVALS.find(r => r.id === id); }
+
+  // Bénédictions annoncées par le prophète (an 6) et accordées à l'an 16
+  const BLESSINGS = [
+    { id: 'vie',     name: 'Seconde chance',  desc: '+1 vie.' },
+    { id: 'or',      name: 'Coffres pleins',  desc: '+30 or.' },
+    { id: 'renfort', name: 'Grand renfort',   desc: 'Tous vos bâtiments militaires gagnent 1 niveau.' },
+    { id: 'sacre',   name: 'Sacre',           desc: 'Le château gagne 2 niveaux.' },
+  ];
+
+  // Calendrier des événements, après le combat de l'année indiquée
+  const EVENTS = { 4: ['council'], 6: ['prophet'], 8: ['war'], 10: ['merchant'], 12: ['tower'], 14: ['council'], 19: ['tower'], 21: ['council'], 23: ['peace'], 25: ['merchant'] };
+  function eventsFor(y) {
+    if (EVENTS[y]) return EVENTS[y].slice();
+    if (y > 25) { const e = []; if (y === 29 || (y >= 37 && (y - 37) % 11 === 0)) e.push('council'); if (y === 31 || (y >= 40 && (y - 40) % 11 === 0)) e.push('merchant'); return e; }
+    return [];
+  }
+  const PRICE = { bat: 10, tour: 10, aura: 8, eco: 8, ench: 9, tome: 7, sort: 6 };
+
   const DECREES = [
     { id: 'tresor',  name: 'Trésor royal',     desc: '+3 or par an.' },
     { id: 'acier',  name: 'Acier trempé',     desc: 'Toutes vos unités : +15 % dégâts.' },
@@ -150,10 +173,17 @@
       decrees: [], pending: [], attacker: null, phase: 'plan', over: false, won: false, best: 0,
       log: [],
     };
+    initWar(s);
     startYear(s, true);
     return s;
   }
 
+  function initWar(s) {
+    if (s.war) return;
+    s.war = pickN(s, RIVALS.map(r => r.id), 3);
+    const yrs = []; while (yrs.length < 2) { const y = 7 + Math.floor(rand(s) * 16); if (!yrs.includes(y) && y !== 8 && y !== 23) yrs.push(y); }
+    s.hordeYears = yrs; s.queue = []; s.freePlots = 0;
+  }
   function rand(s) { const f = rng(s.seed); s.seed = (s.seed * 1103515245 + 12345) >>> 0; return f(); }
   function pickN(s, arr, n) {
     const pool = arr.slice(), out = [];
@@ -185,7 +215,9 @@
     if (!first) s.gold += income(s);
     s.played = false;
     s.rerolls = 0;
-    s.attacker = RIVALS[Math.floor(rand(s) * RIVALS.length)].id;
+    initWar(s);
+    s.attacker = (s.hordeYears || []).includes(s.year) ? 'horde' : s.war[Math.floor(rand(s) * s.war.length)];
+    if (s.blessing && s.year === 16) { applyBlessing(s, s.blessing); s.blessed = s.blessing; s.blessing = null; }
     drawHand(s);
     // La carte pillée l'an dernier doit être jouée cette année, en plus d'une carte de la main
     s.loot = s.fresh || null;
@@ -193,8 +225,14 @@
     s.phase = 'plan';
   }
 
+  function applyBlessing(s, id) {
+    if (id === 'vie') s.lives++;
+    else if (id === 'or') s.gold += 30;
+    else if (id === 'renfort') s.grid.forEach((b, i) => { if (b && isMil(s, i) && b.lvl < MAX_LVL) b.lvl++; });
+    else if (id === 'sacre') s.grid[CENTER].lvl += 2;
+  }
   function rerollCost(s) { return 2 + s.rerolls; }
-  function plotCost(s) { return 3 + 2 * s.extraPlots; }
+  function plotCost(s) { return s.freePlots > 0 ? 0 : 3 + 2 * s.extraPlots; }
   function upgradeCost(b) { return 5 * b.lvl; }
 
   function canUnlock(s, i) {
@@ -217,7 +255,7 @@
     }
     if (i == null || !s.unlocked[i]) return false;
     const b = s.grid[i];
-    if (c.kind === 'ench') return !!b && unitCount(s, i) > 0 && b.ench !== id;
+    if (c.kind === 'ench') return !!b && unitCount(s, i) > 0 && enchList(b).length < MAX_ENCH;
     if (c.kind === 'tome') {
       if (!b) return false;
       if (c.tome === 'expand') return neighbours(i).some(n => !s.unlocked[n]);
@@ -246,7 +284,7 @@
       else if (c.fx === 'farms') s.grid.forEach(b => { if (b && b.id === 'ferme' && b.lvl < MAX_LVL) b.lvl++; });
       else if (c.fx === 'battle') s.pending.push(c.b);
     } else if (c.kind === 'ench') {
-      s.grid[i].ench = id;
+      const b = s.grid[i]; b.enchs = enchList(b).concat(id); delete b.ench;
     } else if (c.kind === 'tome') {
       const nb = neighbours(i);
       if (c.tome === 'expand') nb.filter(n => !s.unlocked[n]).slice(0, 2).forEach(n => { s.unlocked[n] = true; });
@@ -266,7 +304,7 @@
 
   function pass(s) { if (s.played) return false; s.gold += 2; s.played = true; s.hand = []; return true; }
   function reroll(s) { const c = rerollCost(s); if (s.played || s.gold < c) return false; s.gold -= c; s.rerolls++; drawHand(s); return true; }
-  function unlock(s, i) { const c = plotCost(s); if (!canUnlock(s, i) || s.gold < c) return false; s.gold -= c; s.unlocked[i] = true; s.extraPlots++; return true; }
+  function unlock(s, i) { const c = plotCost(s); if (!canUnlock(s, i) || s.gold < c) return false; s.gold -= c; s.unlocked[i] = true; if (s.freePlots > 0) s.freePlots--; else s.extraPlots++; return true; }
   function upgrade(s, i) {
     const b = s.grid[i]; if (!b || b.id === 'chateau' || b.lvl >= MAX_LVL) return false;
     const c = upgradeCost(b); if (s.gold < c) return false; s.gold -= c; b.lvl++; return true;
@@ -349,7 +387,7 @@
         else if (type === 'brasero') rngM *= 1.3;
       }
       const healM = type === 'moine' && si && si.link ? 2 : 1;
-      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: b.ench || null, burn, rateM: 1 / (1 + bf.rate), necro: bf.necro, healM });
+      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: enchList(b), burn, rateM: 1 / (1 + bf.rate), necro: bf.necro, healM });
     });
     // Gardien : chaque Antre du géant protège les bâtiments militaires voisins
     s.grid.forEach((b, i) => {
@@ -359,13 +397,13 @@
     return groups;
   }
 
-  const K = { a: 2.3, b: 1.6, c: 0.11, m: 0.0375 };
+  const K = { a: 2.3, b: 1.72, c: 0.115, m: 0.0375 };
   function enemyBudget(y) { return K.a + K.b * y + K.c * y * y; }
   function enemyMult(y) { return 1 + K.m * (y - 1); }
 
   function enemyArmy(rivalId, year) {
-    const rv = RIVALS.find(r => r.id === rivalId);
-    const B = enemyBudget(year), m = enemyMult(year);
+    const rv = rivalById(rivalId);
+    const B = enemyBudget(year) * (rv.boost || 1), m = enemyMult(year);
     const tot = Object.values(rv.mix).reduce((a, b) => a + b, 0);
     const groups = [];
     Object.entries(rv.mix).forEach(([type, w]) => {
@@ -381,7 +419,7 @@
     const u = UNITS[type]; g = g || {};
     const hpM = g.hpM || 1, dmgM = g.dmgM || 1, rngM = g.rngM || 1;
     const o = { max: u.hp * hpM, hp: u.hp * hpM, dmg: u.dmg * dmgM, crit: u.crit || 0, spd: u.spd, cd0: u.cd };
-    if (g.champ && g.ench) applyEnch(o, g.ench);
+    if (g.champ && g.ench && g.ench.length) applyEnch(o, g.ench);
     return { name: u.name, hp: Math.round(o.max), dmg: Math.round(o.dmg * 10) / 10, cd: Math.round(o.cd0 * 100) / 100, dps: Math.round(o.dmg * (1 + o.crit) / o.cd0 * 10) / 10,
       crit: Math.round(o.crit * 100), rng: Math.round(u.rng * rngM), spd: Math.round(o.spd), splash: u.splash || 0, cost: u.cost, regen: g.regen || 0, fixed: !!u.fixed,
       heal: Math.round((u.heal || 0) * (g.healM || 1) * hpM * 10) / 10, steal: o.steal || 0, chill: o.chill || 0, armor: o.armor || 0, rebirth: o.rebirth || 0 };
@@ -392,18 +430,29 @@
   }
 
   // Applique un enchantement à une unité de combat (ou à une fiche de stats)
-  function applyEnch(o, id) {
-    const e = CARDS[id] && CARDS[id].ench; if (!e) return o;
-    o.ench = id;
-    if (e.hp) { o.max *= e.hp; o.hp = o.max; }
-    if (e.dmg) o.dmg *= e.dmg;
-    if (e.crit) o.crit = Math.min(1, (o.crit || 0) + e.crit);
-    if (e.spd) o.spd *= e.spd;
-    if (e.rate) o.cd0 *= e.rate;
-    o.steal = e.steal || 0; o.chill = e.chill || 0; o.armor = e.armor || 0; o.rebirth = e.rebirth || 0;
-    if (o.r) o.r *= 1.25;
+  // Plusieurs enchantements se cumulent sur le même champion : les bonus s'additionnent
+  // (2 Égides = PV x5, pas x9), l'armure suit des rendements décroissants, chaque Plume = 1 renaissance.
+  function applyEnch(o, ids) {
+    ids = [].concat(ids || []).filter(id => CARDS[id] && CARDS[id].ench);
+    if (!ids.length) return o;
+    let hp = 1, dmg = 1, spd = 1, speed = 1, crit = 0, steal = 0, chill = 0, keep = 1, rebirth = 0;
+    ids.forEach(id => {
+      const e = CARDS[id].ench;
+      if (e.hp) hp += e.hp - 1;
+      if (e.dmg) dmg += e.dmg - 1;
+      if (e.spd) spd += e.spd - 1;
+      if (e.rate) speed += 1 / e.rate - 1;
+      crit += e.crit || 0; steal += e.steal || 0; chill = Math.max(chill, e.chill || 0) + (chill && e.chill ? 1 : 0);
+      if (e.armor) keep *= 1 - e.armor;
+      rebirth += e.rebirth || 0;
+    });
+    o.ench = ids.slice(); o.max *= hp; o.hp = o.max; o.dmg *= dmg; o.spd *= spd; o.cd0 /= speed;
+    o.crit = Math.min(1, (o.crit || 0) + crit); o.steal = Math.min(1.5, steal); o.chill = chill; o.armor = 1 - keep; o.rebirth = rebirth;
+    if (o.r) o.r *= 1.2 + 0.05 * Math.min(4, ids.length - 1);
     return o;
   }
+  function enchList(b) { return b ? (b.enchs || (b.ench ? [b.ench] : [])) : []; }
+  const MAX_ENCH = 5;
 
   // ---------------- Combat ----------------
   function Battle(pGroups, eGroups, opts) {
@@ -419,7 +468,7 @@
         proj: u.proj, splash: u.splash, fixed: u.fixed, regen: g.regen || 0, tgt: null, rt: 0, alive: true, hit: 0, face: side === 'p' ? -1 : 1, slow: 0,
         charge: g.type === 'chevalier', burnDps: g.type === 'mage' ? 2 * (g.burn || 1) : g.type === 'brasero' ? 3 : 0,
         heal: (u.heal || 0) * (g.healM || 1) * (g.hpM || 1), necro: g.necro || 0, burnT: 0, burnV: 0, revive: g.type === 'squelette' && R() < 0.3 };
-      if (champ && g.ench) applyEnch(o, g.ench);
+      if (champ && g.ench && g.ench.length) applyEnch(o, g.ench);
       self.units.push(o);
     }
     const H = FIELD_H, W = FIELD_W;
@@ -526,7 +575,7 @@
     const dealt = Math.min(dmg, Math.max(0, u.hp));
     u.hp -= dmg; if (!dot) u.hit = 0.12;
     if (u.hp <= 0 && u.alive) {
-      if (u.rebirth) { u.rebirth = 0; u.hp = u.max; this.fx.push({ k: 'reborn', x1: u.x, y1: u.y, life: 0.8, side: u.side }); return dealt; }
+      if (u.rebirth) { u.rebirth--; u.hp = u.max; this.fx.push({ k: 'reborn', x1: u.x, y1: u.y, life: 0.8, side: u.side }); return dealt; }
       if (u.revive) { u.revive = false; u.hp = u.max * 0.5; u.burnT = 0; this.fx.push({ k: 'reborn', x1: u.x, y1: u.y, life: 0.6, side: u.side }); return dealt; }
       if (src && src.type === 'gobelin' && src.side === 'p' && this.pillage < 10) this.pillage++;
       if (u.necro && u.type !== 'squelette' && this.R() < u.necro) this.spawn(u.side, 'squelette', u.x, u.y);
@@ -553,8 +602,9 @@
   function resolve(s, win, bonusGold) {
     s.gold += bonusGold || 0;
     s.pending = [];
-    const rv = RIVALS.find(r => r.id === s.attacker);
+    const rv = rivalById(s.attacker);
     let loot = null;
+    s.queue = eventsFor(s.year);
     if (win) { s.gold += 3 + Math.floor(s.year / 3); loot = pickN(s, rv.loot, 3); s.lootOpts = loot; s.log.push({ y: s.year, r: rv.id, w: 1 }); }
     else { s.lives--; s.log.push({ y: s.year, r: rv.id, w: 0 }); }
     s.best = Math.max(s.best, s.year);
@@ -565,8 +615,46 @@
 
   function takeLoot(s, id) { if (id) { s.deck.push(id); s.fresh = id; } s.phase = 'next'; }
 
+  // ---- Événements ----
+  function nextEvent(s) { return (s.queue || [])[0] || null; }
+  function doneEvent(s) { (s.queue || []).shift(); }
+  function prepareEvent(s) {
+    const e = nextEvent(s); if (!e) return null;
+    if (e === 'council' && !s.dOpts) s.dOpts = decreeChoices(s);
+    if (e === 'prophet' && !s.blessing && !s.blessed) s.blessing = BLESSINGS[Math.floor(rand(s) * BLESSINGS.length)].id;
+    if (e === 'war' && !s.warNew) { const free = RIVALS.map(r => r.id).filter(id => !s.war.includes(id)); if (free.length) { s.warNew = free[Math.floor(rand(s) * free.length)]; s.war.push(s.warNew); } }
+    if (e === 'merchant' && !s.shop) {
+      const pool = Array.from(new Set(RIVALS.flatMap(r => r.loot).concat(START_DECK)));
+      s.shop = pickN(s, pool, 4).map(id => ({ id, price: PRICE[CARDS[id].kind] || 8, sold: false }));
+    }
+    if (e === 'tower' && !s.towerDone) { s.freePlots = (s.freePlots || 0) + 1; s.towerDone = true; }
+    if (e === 'peace' && !s.peaceOpts) s.peaceOpts = s.war.length > 1 ? pickN(s, s.war, 2) : [];
+    return e;
+  }
+  function finishEvent(s, choice) {
+    const e = nextEvent(s);
+    if (e === 'council') { if (choice) addDecree(s, choice); s.dOpts = null; }
+    if (e === 'merchant') s.shop = null;
+    if (e === 'war') s.warNew = null;
+    if (e === 'tower') s.towerDone = false;
+    if (e === 'peace') { if (choice && s.war.length > 1) s.war = s.war.filter(id => id !== choice); s.peaceOpts = null; }
+    doneEvent(s);
+  }
+  function buy(s, k) {
+    const it = s.shop && s.shop[k]; if (!it || it.sold || s.gold < it.price) return false;
+    s.gold -= it.price; it.sold = true; s.deck.push(it.id); return true;
+  }
+  // Pour les simulations : résout les événements en prenant le premier choix
+  function autoEvents(s) {
+    while (prepareEvent(s)) {
+      const e = nextEvent(s);
+      if (e === 'merchant') s.shop.forEach((_, k) => buy(s, k));
+      finishEvent(s, e === 'council' ? s.dOpts[0] : e === 'peace' ? s.peaceOpts[0] : null);
+    }
+  }
+
   function decreeChoices(s) { return pickN(s, DECREES.map(d => d.id), 3); }
-  function needsDecree(s) { return s.year % 5 === 0; }
+  function needsDecree(s) { return false; } // remplacé par le calendrier d'événements
   function addDecree(s, id) { s.decrees.push(id); }
 
   function nextYear(s) {
@@ -575,9 +663,9 @@
     startYear(s, false);
   }
 
-  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, DECREES, START_DECK,
+  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, HORDE, rivalById, BLESSINGS, EVENTS, DECREES, START_DECK, nextEvent, prepareEvent, finishEvent, buy, autoEvents,
     newGame, income, canPlay, playable, play, discardLoot, ready, cardAt, pass, reroll, rerollCost, unlock, canUnlock, plotCost, upgrade, upgradeCost,
-    buffsAt, ecoGold, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
+    buffsAt, ecoGold, enchList, MAX_ENCH, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
     needsDecree, addDecree, nextYear, continueEndless: s => { s.year++; startYear(s, false); }, neighbours, rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Core = api;
 })(this);

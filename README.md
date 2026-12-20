@@ -17,7 +17,9 @@ La partie est sauvegardée sur l'appareil (localStorage).
 - Chaque unité a une compétence, souvent activée par un **lien** avec une carte voisine (ex. Caserne + Archerie).
 - Les tomes se lisent sur une case occupée : défricher, copier un bâtiment, ou le sacrifier pour renforcer ses voisins.
 - Les enchantements transforment une unité d'un bâtiment en champion.
-- Une maison rivale attaque chaque année (combat automatique). 3 vies, objectif : 25 ans. Un décret permanent tous les 5 ans.
+- En guerre contre 3 maisons ; l'une attaque chaque année (combat automatique). 3 vies, objectif : 25 ans.
+- Calendrier d'événements : conseil royal (ans 4, 14, 21), prophète (6, bénédiction à l'an 16), nouvelle guerre (8), marchands (10, 25), terrains offerts (12, 19), offre de paix (23). Une horde neutre attaque deux fois.
+- Plusieurs enchantements (jusqu'à 5) se cumulent sur le même champion.
 
 ## Fichiers
 - `index.html` : interface (HTML/CSS/JS sans dépendance).
