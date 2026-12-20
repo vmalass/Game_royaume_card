@@ -1,0 +1,515 @@
+/* Couronnes de Braise — logique du jeu (sans DOM, testable sous Node) */
+(function (root) {
+  'use strict';
+  const GRID = 5, CENTER = 12, MAX_LVL = 5, YEARS = 25;
+  const FIELD_W = 360, FIELD_H = 520;
+
+  // Statistiques de base des unités
+  const UNITS = {
+    garde:     { name: 'Garde',     hp: 50,  dmg: 7,   rng: 14,  spd: 30, cd: 0.9, r: 7,  cost: 1.3, crit: 0.05 },
+    soldat:    { name: 'Soldat',    hp: 34,  dmg: 6,   rng: 14,  spd: 38, cd: 0.8, r: 6,  cost: 1, crit: 0.05 },
+    archer:    { name: 'Archer',    hp: 18,  dmg: 5,   rng: 110, spd: 34, cd: 1.1, r: 5,  cost: 1, proj: 1, crit: 0.1 },
+    tour:      { name: 'Tour',      hp: 220, dmg: 9,   rng: 140, spd: 0,  cd: 1.0, r: 10, cost: 4, proj: 1, fixed: 1, crit: 0.05 },
+    gobelin:   { name: 'Gobelin',   hp: 13,  dmg: 3.5, rng: 12,  spd: 62, cd: 0.6, r: 4,  cost: 0.45, crit: 0.05 },
+    geant:     { name: 'Géant',     hp: 190, dmg: 20,  rng: 18,  spd: 20, cd: 1.7, r: 11, cost: 5.5, splash: 16, crit: 0.05 },
+    mage:      { name: 'Pyromage',  hp: 16,  dmg: 9,   rng: 95,  spd: 30, cd: 1.6, r: 5,  cost: 2, proj: 1, splash: 26, crit: 0 },
+    loup:      { name: 'Loup',      hp: 26,  dmg: 6,   rng: 12,  spd: 78, cd: 0.7, r: 6,  cost: 0.9, crit: 0.15 },
+    squelette: { name: 'Squelette', hp: 16,  dmg: 4,   rng: 12,  spd: 40, cd: 0.8, r: 5,  cost: 0.5, crit: 0.05 },
+    chevalier: { name: 'Chevalier', hp: 70,  dmg: 10,  rng: 14,  spd: 44, cd: 1.0, r: 8,  cost: 2.4, crit: 0.1 },
+  };
+
+  // Cartes. kind: bat (forme des unités), eco (or), aura (bonus aux voisins), tour, sort
+  const CARDS = {
+    caserne:   { kind: 'bat',  name: 'Caserne',            unit: 'soldat',    per: 2,   desc: 'Forme 2 soldats par niveau.' },
+    archerie:  { kind: 'bat',  name: 'Archerie',           unit: 'archer',    per: 1.5, desc: 'Forme des archers (1,5 par niveau).' },
+    ferme:     { kind: 'eco',  name: 'Ferme',              gold: 2,                     desc: '+2 or par an et par niveau.' },
+    forge:     { kind: 'aura', name: 'Forge',              dmg: 0.25,                   desc: 'Bâtiments voisins : +25 % dégâts par niveau.' },
+    chapelle:  { kind: 'aura', name: 'Chapelle',           hp: 0.30,                    desc: 'Bâtiments voisins : +30 % PV par niveau.' },
+    tour:      { kind: 'tour', name: 'Tour de guet',       unit: 'tour',                desc: 'Une tour fixe qui tire au loin. +50 % de force par niveau.' },
+    prosperite:{ kind: 'sort', name: 'Prospérité',         fx: 'gold', v: 8,            desc: 'Gagnez 8 or.' },
+    benediction:{kind: 'sort', name: 'Bénédiction',        fx: 'lvl', target: 1,        desc: 'Un bâtiment gagne 1 niveau.' },
+    couronne:  { kind: 'sort', name: 'Couronnement',       fx: 'castle',                desc: 'Le château gagne 1 niveau (+1 garde).' },
+    // Butin du Clan du Marais
+    terrier:   { kind: 'bat',  name: 'Terrier gobelin',    unit: 'gobelin',   per: 3.5, desc: 'Forme une nuée de gobelins (3,5 par niveau).' },
+    hutte:     { kind: 'aura', name: 'Hutte du chaman',    regen: 1.5,                  desc: 'Bâtiments voisins : régénèrent 1,5 PV/s par niveau.' },
+    brume:     { kind: 'sort', name: 'Brume des marais',   fx: 'battle', b: 'brume',    desc: 'Prochain combat : ennemis à -20 % de PV.' },
+    // Butin des Jarls du Givre
+    antre:     { kind: 'bat',  name: 'Antre du géant',     unit: 'geant',     per: 0.6, desc: 'Forme des géants (0,6 par niveau, arrondi au-dessus).' },
+    totem:     { kind: 'aura', name: 'Totem de givre',     hp: 0.20, dmg: 0.10,         desc: 'Bâtiments voisins : +20 % PV et +10 % dégâts par niveau.' },
+    blizzard:  { kind: 'sort', name: 'Blizzard',           fx: 'battle', b: 'blizzard', desc: 'Prochain combat : ennemis ralentis de 50 % pendant 10 s.' },
+    // Butin du Cercle des Cendres
+    pyro:      { kind: 'bat',  name: 'Tour du pyromage',   unit: 'mage',      per: 1,   desc: 'Forme 1 pyromage par niveau (dégâts de zone).' },
+    autel:     { kind: 'aura', name: 'Autel des braises',  dmg: 0.45, hp: -0.10,        desc: 'Bâtiments voisins : +45 % dégâts, -10 % PV par niveau.' },
+    braises:   { kind: 'sort', name: 'Pluie de braises',   fx: 'battle', b: 'braises',  desc: 'Prochain combat : chaque ennemi perd 30 % de ses PV au départ.' },
+    // Butin de la Meute des Bois
+    taniere:   { kind: 'bat',  name: 'Tanière',            unit: 'loup',      per: 1.5, desc: 'Forme des loups rapides (1,5 par niveau).' },
+    bosquet:   { kind: 'aura', name: 'Bosquet sacré',      regen: 1, hp: 0.10,          desc: 'Bâtiments voisins : +10 % PV et 1 PV/s par niveau.' },
+    seve:      { kind: 'sort', name: 'Sève ancienne',      fx: 'farms',                 desc: 'Toutes vos fermes gagnent 1 niveau.' },
+    // Butin de l'Ordre d'Acier
+    ecurie:    { kind: 'bat',  name: 'Écurie',             unit: 'chevalier', per: 1,   desc: 'Forme 1 chevalier par niveau.' },
+    arsenal:   { kind: 'aura', name: 'Arsenal',            hp: 0.15, dmg: 0.15,         desc: 'Bâtiments voisins : +15 % PV et dégâts par niveau.' },
+    tresor:    { kind: 'sort', name: 'Trésor de guerre',   fx: 'gold', v: 15,           desc: 'Gagnez 15 or.' },
+    // Enchantements : posés sur un bâtiment qui forme des unités, ils transforment UNE de ses unités en champion
+    lame:      { kind: 'ench', name: 'Lame runique',       ench: { dmg: 2, crit: 0.25 },     desc: 'Une unité du bâtiment : attaque x2 et +25 % de critique.' },
+    egide:     { kind: 'ench', name: 'Égide sacrée',       ench: { hp: 3 },                  desc: 'Une unité du bâtiment : PV x3.' },
+    soif:      { kind: 'ench', name: 'Soif de sang',       ench: { hp: 1.5, steal: 0.6 },    desc: 'Une unité du bâtiment : PV x1,5 et se soigne de 60 % des dégâts infligés.' },
+    coeur:     { kind: 'ench', name: 'Cœur de glace',      ench: { hp: 2, chill: 2 },        desc: 'Une unité du bâtiment : PV x2, ses coups ralentissent la cible de 50 % pendant 2 s.' },
+    phenix:    { kind: 'ench', name: 'Plume de phénix',    ench: { rebirth: 1 },             desc: 'Une unité du bâtiment : renaît une fois avec tous ses PV.' },
+    hate:      { kind: 'ench', name: 'Hâte',               ench: { spd: 1.6, rate: 0.6 },    desc: 'Une unité du bâtiment : vitesse x1,6, attaque 40 % plus souvent.' },
+    mithril:   { kind: 'ench', name: 'Armure de mithril',  ench: { armor: 0.5, dmg: 1.3 },   desc: 'Une unité du bâtiment : subit 50 % de dégâts en moins, attaque x1,3.' },
+  };
+
+  const RIVALS = [
+    { id: 'marais', de: 'du Clan du Marais', le: 'Le Clan du Marais',  name: 'Clan du Marais',     col: '#8cc152', mix: { gobelin: 6, soldat: 1, mage: 0.6 },   loot: ['terrier', 'hutte', 'brume', 'soif'] },
+    { id: 'givre', de: 'des Jarls du Givre', le: 'Les Jarls du Givre',   name: 'Jarls du Givre',     col: '#a6dcff', mix: { geant: 2, soldat: 2, archer: 1 },     loot: ['antre', 'totem', 'blizzard', 'coeur'] },
+    { id: 'cendres', de: 'du Cercle des Cendres', le: 'Le Cercle des Cendres', name: 'Cercle des Cendres', col: '#ff7043', mix: { mage: 2, squelette: 3, soldat: 1 },   loot: ['pyro', 'autel', 'braises', 'phenix'] },
+    { id: 'bois', de: 'de la Meute des Bois', le: 'La Meute des Bois',    name: 'Meute des Bois',     col: '#d4a15a', mix: { loup: 4, archer: 2 },                 loot: ['taniere', 'bosquet', 'seve', 'hate'] },
+    { id: 'acier', de: "de l'Ordre d'Acier", le: "L'Ordre d'Acier",   name: "Ordre d'Acier",      col: '#cfd3dd', mix: { chevalier: 2, soldat: 2, archer: 2 }, loot: ['ecurie', 'arsenal', 'tresor', 'mithril'] },
+  ];
+
+  const DECREES = [
+    { id: 'tresor',  name: 'Trésor royal',     desc: '+3 or par an.' },
+    { id: 'acier',  name: 'Acier trempé',     desc: 'Toutes vos unités : +15 % dégâts.' },
+    { id: 'cuir',    name: 'Armures de cuir',  desc: 'Toutes vos unités : +15 % PV.' },
+    { id: 'garde',   name: 'Garde royale',     desc: 'Le château forme 2 gardes de plus.' },
+    { id: 'recrue',  name: 'Conscription',     desc: 'Chaque bâtiment militaire forme 1 unité de plus.' },
+    { id: 'fertile', name: 'Terres fertiles',  desc: 'Les fermes rapportent 50 % de plus.' },
+    { id: 'sentinelle', name: 'Sentinelles',   desc: 'Les tours de guet : +50 % dégâts et portée accrue.' },
+  ];
+
+  // Compétences des unités. need : carte voisine qui active le lien (null = toujours active)
+  const SKILLS = {
+    soldat:    { name: 'Mur de boucliers', need: 'archerie', desc: 'Avec une Archerie voisine : soldats +30 % PV.' },
+    archer:    { name: 'Tir couvert',      need: 'caserne',  desc: 'Avec une Caserne voisine : archers +30 % attaque et +15 % portée.' },
+    garde:     { name: 'Garde du roi',     need: 'militaire', desc: 'Gardes +10 % PV et attaque par bâtiment militaire voisin du château.' },
+    chevalier: { name: 'Charge',           need: 'ferme',    desc: 'Premier coup x3. Avec une Ferme voisine (montures) : +1 chevalier.' },
+    loup:      { name: 'Meute',            need: 'bosquet',  desc: '+10 % attaque par loup allié proche (max +50 %). Avec un Bosquet sacré voisin : +1 loup.' },
+    gobelin:   { name: 'Pillage',          need: null,       desc: 'Chaque ennemi achevé par un gobelin rapporte 1 or (max 10 par combat).' },
+    geant:     { name: 'Gardien',          need: 'militaire', desc: 'Les unités des bâtiments militaires voisins de l\'Antre : +20 % PV.' },
+    mage:      { name: 'Embrasement',      need: 'autel',    desc: 'Ses coups brûlent : 2 dégâts/s pendant 3 s. Brûlure x2 avec un Autel des braises voisin.' },
+    tour:      { name: 'Vigie',            need: 'archerie', desc: '+25 % attaque par Archerie voisine.' },
+    squelette: { name: 'Relève',           need: null,       desc: '30 % de chance de se relever une fois.' },
+  };
+
+  const START_DECK = ['caserne', 'caserne', 'archerie', 'archerie', 'ferme', 'ferme', 'forge', 'chapelle', 'tour', 'prosperite', 'benediction', 'couronne', 'lame', 'egide'];
+
+  // Générateur pseudo-aléatoire déterministe
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function neighbours(i) {
+    const r = Math.floor(i / GRID), c = i % GRID, out = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < GRID && cc >= 0 && cc < GRID) out.push(rr * GRID + cc);
+    }
+    return out;
+  }
+
+  function newGame(seed) {
+    seed = seed == null ? Math.floor(Math.random() * 1e9) : seed;
+    const grid = Array.from({ length: GRID * GRID }, () => null);
+    const unlocked = Array.from({ length: GRID * GRID }, (_, i) => {
+      const r = Math.floor(i / GRID), c = i % GRID;
+      return Math.abs(r - 2) <= 1 && Math.abs(c - 2) <= 1;
+    });
+    grid[CENTER] = { id: 'chateau', lvl: 1 };
+    grid[CENTER + GRID] = { id: 'caserne', lvl: 1 };
+    const s = {
+      v: 1, seed, year: 1, lives: 3, gold: 5, grid, unlocked, extraPlots: 0,
+      deck: START_DECK.slice(), hand: [], played: false, rerolls: 0,
+      decrees: [], pending: [], attacker: null, phase: 'plan', over: false, won: false, best: 0,
+      log: [],
+    };
+    startYear(s, true);
+    return s;
+  }
+
+  function rand(s) { const f = rng(s.seed); s.seed = (s.seed * 1103515245 + 12345) >>> 0; return f(); }
+  function pickN(s, arr, n) {
+    const pool = arr.slice(), out = [];
+    while (out.length < n && pool.length) out.push(pool.splice(Math.floor(rand(s) * pool.length), 1)[0]);
+    return out;
+  }
+
+  function income(s) {
+    let g = 4;
+    const fert = s.decrees.includes('fertile') ? 1.5 : 1;
+    s.grid.forEach(b => { if (b && CARDS[b.id] && CARDS[b.id].kind === 'eco') g += Math.round(CARDS[b.id].gold * b.lvl * fert); });
+    g += 3 * s.decrees.filter(d => d === 'tresor').length;
+    return g;
+  }
+
+  function drawHand(s) {
+    // Toujours 3 cartes aléatoires différentes (par position dans le paquet)
+    const idx = pickN(s, s.deck.map((_, i) => i), 3);
+    s.hand = idx.map(i => s.deck[i]);
+  }
+
+  function startYear(s, first) {
+    if (!first) s.gold += income(s);
+    s.played = false;
+    s.rerolls = 0;
+    s.attacker = RIVALS[Math.floor(rand(s) * RIVALS.length)].id;
+    drawHand(s);
+    // La carte pillée l'an dernier doit être jouée cette année, en plus d'une carte de la main
+    s.loot = s.fresh || null;
+    s.fresh = null;
+    s.phase = 'plan';
+  }
+
+  function rerollCost(s) { return 2 + s.rerolls; }
+  function plotCost(s) { return 3 + 2 * s.extraPlots; }
+  function upgradeCost(b) { return 5 * b.lvl; }
+
+  function canUnlock(s, i) {
+    if (s.unlocked[i]) return false;
+    return neighbours(i).some(n => s.unlocked[n] && (Math.floor(n / GRID) === Math.floor(i / GRID) || n % GRID === i % GRID));
+  }
+
+  // h : indice dans la main (0 à 2) ou 'L' pour la carte butin
+  function cardAt(s, h) { return h === 'L' ? s.loot : s.hand[h]; }
+
+  // Peut-on jouer la carte h sur la case i (i optionnel pour les sorts sans cible) ?
+  function canPlay(s, h, i) {
+    if (s.phase !== 'plan') return false;
+    if (h === 'L' ? !s.loot : s.played) return false;
+    const id = cardAt(s, h); const c = CARDS[id]; if (!c) return false;
+    if (c.kind === 'sort') {
+      if (c.target) { const b = s.grid[i]; return !!(b && b.id !== 'chateau' && b.lvl < MAX_LVL); }
+      if (c.fx === 'farms') return s.grid.some(b => b && b.id === 'ferme' && b.lvl < MAX_LVL);
+      return true;
+    }
+    if (i == null || !s.unlocked[i]) return false;
+    const b = s.grid[i];
+    if (c.kind === 'ench') return !!b && unitCount(s, i) > 0 && b.ench !== id;
+    if (!b) return true;
+    return b.id === id && b.lvl < MAX_LVL;
+  }
+
+  // La carte h peut-elle être jouée quelque part ?
+  function playable(s, h) {
+    const c = CARDS[cardAt(s, h)]; if (!c) return false;
+    if (c.kind === 'sort' && !c.target) return canPlay(s, h);
+    return s.grid.some((_, i) => canPlay(s, h, i));
+  }
+
+  function play(s, h, i) {
+    if (!canPlay(s, h, i)) return false;
+    const id = cardAt(s, h); const c = CARDS[id];
+    if (c.kind === 'sort') {
+      if (c.fx === 'gold') s.gold += c.v;
+      else if (c.fx === 'lvl') s.grid[i].lvl++;
+      else if (c.fx === 'castle') s.grid[CENTER].lvl++;
+      else if (c.fx === 'farms') s.grid.forEach(b => { if (b && b.id === 'ferme' && b.lvl < MAX_LVL) b.lvl++; });
+      else if (c.fx === 'battle') s.pending.push(c.b);
+    } else if (c.kind === 'ench') {
+      s.grid[i].ench = id;
+    } else {
+      if (s.grid[i]) s.grid[i].lvl++; else s.grid[i] = { id, lvl: 1 };
+    }
+    if (h === 'L') s.loot = null;
+    else { s.played = true; s.hand = []; }
+    return true;
+  }
+
+  // Le butin ne peut être défaussé que s'il n'a aucun emplacement valable
+  function discardLoot(s) { if (!s.loot || playable(s, 'L')) return false; s.loot = null; s.gold += 2; return true; }
+  function ready(s) { return s.phase === 'plan' && s.played && !s.loot; }
+
+  function pass(s) { if (s.played) return false; s.gold += 2; s.played = true; s.hand = []; return true; }
+  function reroll(s) { const c = rerollCost(s); if (s.played || s.gold < c) return false; s.gold -= c; s.rerolls++; drawHand(s); return true; }
+  function unlock(s, i) { const c = plotCost(s); if (!canUnlock(s, i) || s.gold < c) return false; s.gold -= c; s.unlocked[i] = true; s.extraPlots++; return true; }
+  function upgrade(s, i) {
+    const b = s.grid[i]; if (!b || b.id === 'chateau' || b.lvl >= MAX_LVL) return false;
+    const c = upgradeCost(b); if (s.gold < c) return false; s.gold -= c; b.lvl++; return true;
+  }
+
+  // Bonus reçus par une case de la part des auras voisines
+  function buffsAt(s, i) {
+    const out = { hp: 0, dmg: 0, regen: 0 };
+    neighbours(i).forEach(n => {
+      const b = s.grid[n]; if (!b) return; const c = CARDS[b.id]; if (!c || c.kind !== 'aura') return;
+      out.hp += (c.hp || 0) * b.lvl; out.dmg += (c.dmg || 0) * b.lvl; out.regen += (c.regen || 0) * b.lvl;
+    });
+    return out;
+  }
+
+  function adjHas(s, i, id) { return neighbours(i).some(n => s.grid[n] && s.grid[n].id === id); }
+  function isMil(s, i) { const b = s.grid[i]; if (!b || b.id === 'chateau') return false; const c = CARDS[b.id]; return c && (c.kind === 'bat' || c.kind === 'tour'); }
+  function adjCount(s, i, f) { return neighbours(i).filter(f).length; }
+
+  // État de la compétence du bâtiment i : { type, skill, active, level }
+  function skillInfo(s, i) {
+    const b = s.grid[i]; if (!b) return null;
+    const type = b.id === 'chateau' ? 'garde' : (CARDS[b.id] || {}).unit; if (!type) return null;
+    const sk = SKILLS[type]; if (!sk) return null;
+    let k = 0;
+    if (sk.need === null) k = 1;
+    else if (type === 'garde' || type === 'geant') k = adjCount(s, i, n => isMil(s, n));
+    else if (type === 'tour') k = adjCount(s, i, n => s.grid[n] && s.grid[n].id === 'archerie');
+    else if (type === 'chevalier') k = 1; // la charge est toujours active, le lien ajoute un chevalier
+    else k = adjHas(s, i, sk.need) ? 1 : 0;
+    const link = sk.need === null ? false : type === 'chevalier' ? adjHas(s, i, 'ferme') : type === 'loup' ? adjHas(s, i, 'bosquet') : k > 0;
+    return { type, skill: sk, active: k > 0, link, k };
+  }
+  function linkCount(s) { let n = 0; s.grid.forEach((b, i) => { const x = skillInfo(s, i); if (x && x.link) n += Math.max(1, x.k); }); return n; }
+  // Nombre de liens gagnés si la carte h est jouée sur la case i
+  function linkGain(s, h, i) {
+    if (!canPlay(s, h, i)) return 0;
+    const c = JSON.parse(JSON.stringify(s)); play(c, h, i); return linkCount(c) - linkCount(s);
+  }
+
+  function unitCount(s, i) {
+    const b = s.grid[i]; if (!b) return 0;
+    if (b.id === 'chateau') return 1 + b.lvl + 2 * s.decrees.filter(d => d === 'garde').length;
+    const c = CARDS[b.id];
+    if (c.kind === 'tour') return 1;
+    if (c.kind !== 'bat') return 0;
+    let n = Math.ceil(c.per * b.lvl) + s.decrees.filter(d => d === 'recrue').length;
+    if ((c.unit === 'chevalier' && adjHas(s, i, 'ferme')) || (c.unit === 'loup' && adjHas(s, i, 'bosquet'))) n++;
+    return n;
+  }
+
+  // Liste des groupes de l'armée du joueur
+  function playerArmy(s) {
+    const gDmg = 0.15 * s.decrees.filter(d => d === 'acier').length;
+    const gHp = 0.15 * s.decrees.filter(d => d === 'cuir').length;
+    const sent = s.decrees.filter(d => d === 'sentinelle').length;
+    const groups = [];
+    s.grid.forEach((b, i) => {
+      if (!b) return;
+      const n = unitCount(s, i); if (!n) return;
+      const type = b.id === 'chateau' ? 'garde' : CARDS[b.id].unit;
+      const bf = buffsAt(s, i);
+      let hpM = Math.max(0.3, 1 + bf.hp + gHp), dmgM = 1 + bf.dmg + gDmg, rngM = 1;
+      if (type === 'tour') { hpM *= 1 + 0.5 * (b.lvl - 1); dmgM *= (1 + 0.5 * (b.lvl - 1)) * (1 + 0.5 * sent); rngM = 1 + 0.25 * sent; }
+      if (type === 'garde') { hpM *= 1 + 0.1 * (b.lvl - 1); }
+      // Compétences liées aux cartes voisines
+      const si = skillInfo(s, i); let burn = 1;
+      if (si && si.link) {
+        if (type === 'soldat') hpM *= 1.3;
+        else if (type === 'archer') { dmgM *= 1.3; rngM *= 1.15; }
+        else if (type === 'garde') { hpM *= 1 + 0.1 * si.k; dmgM *= 1 + 0.1 * si.k; }
+        else if (type === 'tour') dmgM *= 1 + 0.25 * si.k;
+        else if (type === 'mage') burn = 2;
+      }
+      groups.push({ cell: i, type, n, hpM, dmgM, rngM, regen: bf.regen, ench: b.ench || null, burn });
+    });
+    // Gardien : chaque Antre du géant protège les bâtiments militaires voisins
+    s.grid.forEach((b, i) => {
+      if (!b || b.id !== 'antre') return;
+      neighbours(i).forEach(n => { const g = groups.find(x => x.cell === n); if (g && isMil(s, n)) g.hpM *= 1.2; });
+    });
+    return groups;
+  }
+
+  const K = { a: 2.5, b: 1.9, c: 0.15, m: 0.045 };
+  function enemyBudget(y) { return K.a + K.b * y + K.c * y * y; }
+  function enemyMult(y) { return 1 + K.m * (y - 1); }
+
+  function enemyArmy(rivalId, year) {
+    const rv = RIVALS.find(r => r.id === rivalId);
+    const B = enemyBudget(year), m = enemyMult(year);
+    const tot = Object.values(rv.mix).reduce((a, b) => a + b, 0);
+    const groups = [];
+    Object.entries(rv.mix).forEach(([type, w]) => {
+      const n = Math.round(B * (w / tot) / UNITS[type].cost);
+      if (n > 0) groups.push({ type, n, hpM: m, dmgM: m, rngM: 1, regen: 0 });
+    });
+    if (!groups.length) groups.push({ type: Object.keys(rv.mix)[0], n: 1, hpM: m, dmgM: m, rngM: 1, regen: 0 });
+    return groups;
+  }
+
+  // Statistiques effectives d'une unité avec ses multiplicateurs
+  function unitStats(type, g) {
+    const u = UNITS[type]; g = g || {};
+    const hpM = g.hpM || 1, dmgM = g.dmgM || 1, rngM = g.rngM || 1;
+    const o = { max: u.hp * hpM, hp: u.hp * hpM, dmg: u.dmg * dmgM, crit: u.crit || 0, spd: u.spd, cd0: u.cd };
+    if (g.champ && g.ench) applyEnch(o, g.ench);
+    return { name: u.name, hp: Math.round(o.max), dmg: Math.round(o.dmg * 10) / 10, cd: Math.round(o.cd0 * 100) / 100, dps: Math.round(o.dmg * (1 + o.crit) / o.cd0 * 10) / 10,
+      crit: Math.round(o.crit * 100), rng: Math.round(u.rng * rngM), spd: Math.round(o.spd), splash: u.splash || 0, cost: u.cost, regen: g.regen || 0, fixed: !!u.fixed,
+      steal: o.steal || 0, chill: o.chill || 0, armor: o.armor || 0, rebirth: o.rebirth || 0 };
+  }
+
+  function armyPower(groups) {
+    return Math.round(groups.reduce((a, g) => { const u = UNITS[g.type]; return a + g.n * Math.sqrt(u.hp * g.hpM * (u.dmg * g.dmgM / u.cd)); }, 0));
+  }
+
+  // Applique un enchantement à une unité de combat (ou à une fiche de stats)
+  function applyEnch(o, id) {
+    const e = CARDS[id] && CARDS[id].ench; if (!e) return o;
+    o.ench = id;
+    if (e.hp) { o.max *= e.hp; o.hp = o.max; }
+    if (e.dmg) o.dmg *= e.dmg;
+    if (e.crit) o.crit = Math.min(1, (o.crit || 0) + e.crit);
+    if (e.spd) o.spd *= e.spd;
+    if (e.rate) o.cd0 *= e.rate;
+    o.steal = e.steal || 0; o.chill = e.chill || 0; o.armor = e.armor || 0; o.rebirth = e.rebirth || 0;
+    if (o.r) o.r *= 1.25;
+    return o;
+  }
+
+  // ---------------- Combat ----------------
+  function Battle(pGroups, eGroups, opts) {
+    opts = opts || {};
+    const R = rng(opts.seed || 1); this.R = R;
+    this.t = 0; this.units = []; this.fx = []; this.done = false; this.win = null; this.pillage = 0;
+    this.effects = opts.effects || [];
+    const self = this;
+    function add(side, g, x, y, champ) {
+      const u = UNITS[g.type];
+      const hp = u.hp * g.hpM;
+      const o = { side, type: g.type, x, y, hp, max: hp, dmg: u.dmg * g.dmgM, rng: u.rng * g.rngM, spd: u.spd, cd0: u.cd, cd: R() * u.cd, r: u.r, crit: u.crit || 0,
+        proj: u.proj, splash: u.splash, fixed: u.fixed, regen: g.regen || 0, tgt: null, rt: 0, alive: true, hit: 0, face: side === 'p' ? -1 : 1, slow: 0,
+        charge: g.type === 'chevalier', burnDps: g.type === 'mage' ? 2 * (g.burn || 1) : 0, burnT: 0, burnV: 0, revive: g.type === 'squelette' && R() < 0.3 };
+      if (champ && g.ench) applyEnch(o, g.ench);
+      self.units.push(o);
+    }
+    const H = FIELD_H, W = FIELD_W;
+    pGroups.forEach(g => {
+      const row = Math.floor(g.cell / GRID), col = g.cell % GRID;
+      const cx = 36 + col * ((W - 72) / (GRID - 1));
+      const cy = H / 2 + 46 + row * 40;
+      for (let k = 0; k < g.n; k++) {
+        if (g.type === 'tour') { add('p', g, cx, cy + 6, k === 0); continue; }
+        const a = k * 2.4, rr = 5 + 4.2 * Math.sqrt(k);
+        add('p', g, Math.min(W - 8, Math.max(8, cx + Math.cos(a) * rr)), Math.min(H - 8, cy + Math.sin(a) * rr * 0.7), k === 0);
+      }
+    });
+    eGroups.forEach(g => {
+      const u = UNITS[g.type];
+      const ranged = u.rng > 40;
+      for (let k = 0; k < g.n; k++) {
+        const x = 14 + R() * (W - 28);
+        const y = ranged ? 24 + R() * 70 : 90 + R() * 110;
+        add('e', g, x, y);
+      }
+    });
+    if (this.effects.includes('brume')) this.units.forEach(u => { if (u.side === 'e') { u.max *= 0.8; u.hp = u.max; } });
+    if (this.effects.includes('braises')) this.units.forEach(u => { if (u.side === 'e') { u.hp *= 0.7; } });
+  }
+
+  Battle.prototype.alive = function (side) { return this.units.filter(u => u.alive && u.side === side); };
+
+  Battle.prototype.step = function (dt) {
+    if (this.done) return;
+    this.t += dt;
+    const us = this.units, live = us.filter(u => u.alive);
+    const slowE = this.effects.includes('blizzard') && this.t < 10 ? 0.5 : 1;
+    for (const u of live) {
+      if (!u.alive) continue;
+      u.cd -= dt; if (u.hit > 0) u.hit -= dt; if (u.slow > 0) u.slow -= dt;
+      if (u.burnT > 0) { u.burnT -= dt; this.hurt(u, u.burnV * dt, null, true); if (!u.alive) continue; }
+      if (u.regen && u.hp < u.max) u.hp = Math.min(u.max, u.hp + u.regen * dt);
+      u.rt -= dt;
+      if (!u.tgt || !u.tgt.alive || u.rt <= 0) {
+        let best = null, bd = 1e9;
+        for (const v of live) { if (!v.alive || v.side === u.side) continue; const d = (v.x - u.x) ** 2 + (v.y - u.y) ** 2; if (d < bd) { bd = d; best = v; } }
+        u.tgt = best; u.rt = 0.4;
+      }
+      const t = u.tgt; if (!t) continue;
+      const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+      if (d > u.rng + u.r + t.r) {
+        if (!u.fixed) {
+          const sp = u.spd * (u.side === 'e' ? slowE : 1) * (u.slow > 0 ? 0.5 : 1) * dt;
+          u.x += dx / d * sp; u.y += dy / d * sp;
+        }
+      } else if (u.cd <= 0) {
+        u.cd = u.cd0;
+        const crit = u.crit && this.R() < u.crit;
+        let dmg = u.dmg * (crit ? 2 : 1);
+        if (u.charge) { dmg *= 3; u.charge = false; }
+        if (u.type === 'loup') { let k = 0; for (const v of live) if (v !== u && v.alive && v.side === u.side && v.type === 'loup' && (v.x - u.x) ** 2 + (v.y - u.y) ** 2 < 2500) k++; dmg *= 1 + 0.1 * Math.min(5, k); }
+        const dealt = this.hurt(t, dmg, u);
+        if (u.burnDps) { t.burnT = 3; t.burnV = Math.max(t.burnV || 0, u.burnDps); }
+        if (u.steal) u.hp = Math.min(u.max, u.hp + dealt * u.steal);
+        if (u.chill) t.slow = u.chill;
+        if (u.splash) for (const v of live) if (v !== t && v.alive && v.side === t.side && (v.x - t.x) ** 2 + (v.y - t.y) ** 2 < u.splash * u.splash) this.hurt(v, dmg * 0.6);
+        this.fx.push({ k: u.proj ? 'shot' : 'hit', x1: u.x, y1: u.y, x2: t.x, y2: t.y, life: u.proj ? 0.18 : 0.12, side: u.side, splash: u.splash || 0, type: u.type, crit });
+      }
+    }
+    // Séparation entre unités
+    for (let i = 0; i < live.length; i++) {
+      const a = live[i]; if (!a.alive) continue;
+      for (let j = i + 1; j < live.length; j++) {
+        const b = live[j]; if (!b.alive) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
+        if (d2 < min * min && d2 > 0.0001) {
+          const d = Math.sqrt(d2), push = (min - d) / 2, nx = dx / d, ny = dy / d;
+          const wa = a.fixed ? 0 : (b.fixed ? 2 : 1), wb = b.fixed ? 0 : (a.fixed ? 2 : 1);
+          a.x -= nx * push * wa; a.y -= ny * push * wa; b.x += nx * push * wb; b.y += ny * push * wb;
+        }
+      }
+      a.x = Math.min(FIELD_W - 4, Math.max(4, a.x)); a.y = Math.min(FIELD_H - 4, Math.max(4, a.y));
+    }
+    this.fx = this.fx.filter(f => (f.life -= dt) > 0);
+    const p = this.alive('p').length, e = this.alive('e').length;
+    if (!e || !p || this.t > 75) {
+      this.done = true;
+      if (!e) this.win = true; else if (!p) this.win = false;
+      else { const hp = side => this.alive(side).reduce((a, u) => a + u.hp, 0); this.win = hp('p') >= hp('e'); }
+    }
+  };
+
+  Battle.prototype.hurt = function (u, dmg, src, dot) {
+    if (u.armor) dmg *= 1 - u.armor;
+    const dealt = Math.min(dmg, Math.max(0, u.hp));
+    u.hp -= dmg; if (!dot) u.hit = 0.12;
+    if (u.hp <= 0 && u.alive) {
+      if (u.rebirth) { u.rebirth = 0; u.hp = u.max; this.fx.push({ k: 'reborn', x1: u.x, y1: u.y, life: 0.8, side: u.side }); return dealt; }
+      if (u.revive) { u.revive = false; u.hp = u.max * 0.5; u.burnT = 0; this.fx.push({ k: 'reborn', x1: u.x, y1: u.y, life: 0.6, side: u.side }); return dealt; }
+      if (src && src.type === 'gobelin' && src.side === 'p' && this.pillage < 10) this.pillage++;
+      u.alive = false; this.fx.push({ k: 'die', x1: u.x, y1: u.y, life: 0.5, side: u.side, type: u.type });
+    }
+    return dealt;
+  };
+
+  Battle.prototype.run = function (maxT) { while (!this.done && this.t < (maxT || 90)) this.step(1 / 30); return this.win; };
+
+  function makeBattle(s) {
+    const b = new Battle(playerArmy(s), enemyArmy(s.attacker, s.year), { seed: s.seed + s.year * 7919, effects: s.pending.slice() });
+    return b;
+  }
+
+  // Applique le résultat d'un combat. Renvoie les choix de butin (si victoire).
+  function resolve(s, win, bonusGold) {
+    s.gold += bonusGold || 0;
+    s.pending = [];
+    const rv = RIVALS.find(r => r.id === s.attacker);
+    let loot = null;
+    if (win) { s.gold += 3 + Math.floor(s.year / 3); loot = pickN(s, rv.loot, 3); s.lootOpts = loot; s.log.push({ y: s.year, r: rv.id, w: 1 }); }
+    else { s.lives--; s.log.push({ y: s.year, r: rv.id, w: 0 }); }
+    s.best = Math.max(s.best, s.year);
+    if (s.lives <= 0) { s.over = true; s.phase = 'over'; return { loot: null }; }
+    s.phase = loot ? 'loot' : 'next';
+    return { loot };
+  }
+
+  function takeLoot(s, id) { if (id) { s.deck.push(id); s.fresh = id; } s.phase = 'next'; }
+
+  function decreeChoices(s) { return pickN(s, DECREES.map(d => d.id), 3); }
+  function needsDecree(s) { return s.year % 5 === 0; }
+  function addDecree(s, id) { s.decrees.push(id); }
+
+  function nextYear(s) {
+    if (s.year >= YEARS && !s.won) { s.won = true; s.phase = 'victory'; return; }
+    s.year++;
+    startYear(s, false);
+  }
+
+  const api = { K, GRID, CENTER, MAX_LVL, YEARS, FIELD_W, FIELD_H, UNITS, CARDS, RIVALS, DECREES, START_DECK,
+    newGame, income, canPlay, playable, play, discardLoot, ready, cardAt, pass, reroll, rerollCost, unlock, canUnlock, plotCost, upgrade, upgradeCost,
+    buffsAt, unitCount, unitStats, SKILLS, skillInfo, linkGain, linkCount, playerArmy, enemyArmy, armyPower, Battle, makeBattle, resolve, takeLoot, decreeChoices,
+    needsDecree, addDecree, nextYear, continueEndless: s => { s.year++; startYear(s, false); }, neighbours, rng };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Core = api;
+})(this);
