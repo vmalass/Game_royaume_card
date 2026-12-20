@@ -1,6 +1,6 @@
-const C = require(process.argv[2]);
+const C = global.__C || require(process.argv[2]);
 function bot(seed, smart) {
-  const s = C.newGame(seed);
+  const s = C.newGame(seed, process.env.YEARS ? {years:+process.env.YEARS} : undefined);
   while (!s.over && s.phase !== 'victory') {
     // play loot card (mandatory) then one hand card
     const tryPlay = (h) => {
@@ -33,11 +33,11 @@ function bot(seed, smart) {
     C.autoEvents(s);
     C.nextYear(s);
   }
-  global.LR=global.LR||{}; s.log.forEach(l=>{const o=(LR[l.r]=LR[l.r]||[0,0]); o[l.w?0:1]++;}); return { year: s.year, won: s.won, lives: s.lives, losses: s.log.filter(l=>!l.w).map(l=>l.y) };
+  global.LR=global.LR||{}; s.log.forEach(l=>{const key=l.r.startsWith('b_')?l.r+l.y:l.r; const o=(LR[key]=LR[key]||[0,0]); o[l.w?0:1]++;}); return { year: s.year, won: s.won, lives: s.lives, losses: s.log.filter(l=>!l.w).map(l=>l.y) };
 }
 const args=process.argv.slice(3).map(Number); if(args.length) Object.assign(C.K,{a:args[0],b:args[1],c:args[2],m:args[3]});
 for (const smart of [false,true]) {
-  const res=[]; for (let i=0;i<(+process.env.N||60);i++) res.push(bot(1000+i, smart));
+  const res=[]; for (let i=0;i<(+process.env.N||60);i++) res.push(bot((+process.env.SEED||1000)+i, smart));
   const wins=res.filter(r=>r.won).length; const ys=res.map(r=>r.won?26:r.year).sort((a,b)=>a-b);
   const firstLoss = res.map(r=>r.losses[0]||99).sort((a,b)=>a-b);
   console.log(smart?'smart':'naive','wins',wins+'/'+res.length,'median year',ys[30],'p10',ys[6],'p90',ys[54],'median 1st loss',firstLoss[30]);

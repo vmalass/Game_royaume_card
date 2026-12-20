@@ -155,8 +155,8 @@
   const LEGENDS = Object.keys(CARDS).filter(k => CARDS[k].leg);
   const BOSSES = [
     { id: 'b_liche', year: 10, name: 'Roi-Liche', le: 'Le Roi-Liche', de: 'du Roi-Liche', col: '#b39ddb', mix: { squelette: 4, mage: 1 }, boss: 'liche', necro: 0.4, loot: LEGENDS, isBoss: 1 },
-    { id: 'b_wyrm', year: 20, name: 'Wyrm d\'obsidienne', le: 'Le Wyrm d\'obsidienne', de: 'du Wyrm d\'obsidienne', col: '#ff8a65', mix: { dragonnet: 2, gobelin: 3 }, boss: 'wyrm', loot: LEGENDS, isBoss: 1 },
-    { id: 'b_colosse', year: 30, name: 'Colosse de fer', le: 'Le Colosse de fer', de: 'du Colosse de fer', col: '#90a4ae', mix: { chevalier: 1, soldat: 2, golem: 0.5 }, boss: 'colosse', loot: LEGENDS, isBoss: 1 },
+    { id: 'b_wyrm', year: 20, pow: 1.25, name: 'Wyrm d\'obsidienne', le: 'Le Wyrm d\'obsidienne', de: 'du Wyrm d\'obsidienne', col: '#ff8a65', mix: { dragonnet: 2, gobelin: 3 }, boss: 'wyrm', loot: LEGENDS, isBoss: 1 },
+    { id: 'b_colosse', year: 30, pow: 1.35, name: 'Colosse de fer', le: 'Le Colosse de fer', de: 'du Colosse de fer', col: '#90a4ae', mix: { chevalier: 1, soldat: 2, golem: 0.5 }, boss: 'colosse', loot: LEGENDS, isBoss: 1 },
   ];
   function bossFor(y) { return y > 0 && y % 10 === 0 ? BOSSES[(y / 10 - 1) % BOSSES.length].id : null; }
   // Cartes exclusives de chaque maison
@@ -550,9 +550,10 @@
     });
     if (!groups.length) groups.push({ type: Object.keys(rv.mix)[0], n: 1, hpM: m, dmgM: m, rngM: 1, regen: 0 });
     if (rv.boss) {
-      groups.forEach(g => { g.n = Math.max(1, Math.round(g.n * BOSS.minions)); g.necro = rv.necro || 0; });
+      const P = rv.pow || 1;
+      groups.forEach(g => { g.n = Math.max(1, Math.round(g.n * BOSS.minions * P)); g.necro = rv.necro || 0; });
       const f = enemyBudget(year) / enemyBudget(rv.year), d = dm || 1;
-      groups.push({ type: rv.boss, n: 1, hpM: m * d * f * BOSS.hp, dmgM: m * d * Math.sqrt(f) * BOSS.dmg, rngM: 1, regen: 0, boss: 1 });
+      groups.push({ type: rv.boss, n: 1, hpM: m * d * f * BOSS.hp * P, dmgM: m * d * Math.sqrt(f) * BOSS.dmg * Math.sqrt(P), rngM: 1, regen: 0, boss: 1 });
     }
     return groups;
   }
